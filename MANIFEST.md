@@ -46,3 +46,5 @@ deletion or move (enforced by the harness:
 | `test/phpunit/BootstrapIncludeTest.php` | structural tests of the bootstrap include pattern. |
 | `tools/pdfform_check/harness.py` | structural harness: manifest coverage, project checks. |
 | `tools/pdfform_check/gen_tag_dictionary.py` | regenerates the tag dictionary from the Dolibarr sources (FR-8). |
+| `tools/pdfform_check/gen_test_pdf.py` | regenerates the all-tags reference PDF from the dictionary (FR-8). |
+| `test/fixtures/pdfform_all_tags.pdf` | generated AcroForm reference template: one text field per dictionary tag (FR-8). |
