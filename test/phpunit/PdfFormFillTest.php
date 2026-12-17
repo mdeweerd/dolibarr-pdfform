@@ -106,7 +106,13 @@ final class PdfFormFillTest extends PHPUnit\Framework\TestCase
 
 		$parser = new PdfFormParser($twice);
 		$parser->parse();
-		$this->assertSame($values, $parser->getFieldValues(), 'a second fill of the already filled document must produce the same values');
+		// getFieldValues() follows the document order of /Fields, the
+		// sample values the sorted dictionary: compare by sorted keys.
+		$read = $parser->getFieldValues();
+		ksort($read);
+		$expected = $values;
+		ksort($expected);
+		$this->assertSame($expected, $read, 'a second fill of the already filled document must produce the same values');
 	}
 
 	public function testEmptyValuesReturnTheBytesUnchanged(): void
