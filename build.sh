@@ -15,7 +15,7 @@ python3 tools/pdfform_check/harness.py || exit 1
 
 if command -v php >/dev/null 2>&1; then
 	echo "== php -l over the module layout"
-	find admin core sql test .ci/scripts index.php -type f -name '*.php' -print0 \
+	find admin class core sql test .ci/scripts index.php -type f -name '*.php' -print0 \
 		| xargs -0 -r -n1 php -l || exit 1
 else
 	echo "== php -l skipped: no PHP interpreter on this host (the CI lint job runs it)"

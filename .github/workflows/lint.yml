@@ -38,7 +38,7 @@ jobs:
       - name: Syntax check of the module and the CI scripts
         run: |
           set -euo pipefail
-          find admin core sql test .ci/scripts index.php -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
+          find admin class core sql test .ci/scripts index.php -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l
 
   pre-commit:
     runs-on: ubuntu-latest

@@ -72,6 +72,7 @@ return [
 		'dolibarr/htdocs/ai/class',
 		// Analysed.
 		'admin',
+		'class',
 		'core',
 	],
 

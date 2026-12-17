@@ -22,6 +22,7 @@ parameters:
 		maximumNumberOfProcesses: 4
 	paths:
 		- admin
+		- class
 		- core
 		- index.php
 	scanDirectories:

@@ -42,5 +42,7 @@ deletion or move (enforced by the harness:
 | `langs/en_US/pdfform.lang` | English translations. |
 | `langs/fr_FR/pdfform.lang` | French translations. |
 | `sql/llxpdfform.sql` | module tables, idempotent statements. |
+| `class/pdfformtags.class.php` | generated dictionary of the Dolibarr substitution tags, by category (FR-8). |
 | `test/phpunit/BootstrapIncludeTest.php` | structural tests of the bootstrap include pattern. |
 | `tools/pdfform_check/harness.py` | structural harness: manifest coverage, project checks. |
+| `tools/pdfform_check/gen_tag_dictionary.py` | regenerates the tag dictionary from the Dolibarr sources (FR-8). |
