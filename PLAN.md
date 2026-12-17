@@ -34,25 +34,35 @@ test of Phase 1 (the phase 0 instance check proves activation itself);
 security pass: the phase 0 surface is two gated pages, nothing else
 exposed, no upload path yet.
 
-## Phase 1 - Templates: upload, fieldmap, FPDM fill (FR-1, FR-2, FR-3, FR-7)
+## Phase 1 - Templates: upload, fieldmap, FPDM fill (FR-1, FR-2, FR-3, FR-7, FR-8)
 
 - Vendor FPDM (tmw/fpdm, MIT) with the checkbox/radio fixes of the
   closed Dolibarr PR #41258; a LICENSE file in the vendored directory
   names the MIT origin.
+- Tag dictionary and reference test template (FR-8): a committed
+  generator extracts every substitution tag of the pinned analysis
+  ref from the Dolibarr sources, a second generator renders the
+  all-tags AcroForm PDF; both artifacts are committed with their
+  generators, and the parser/fill tests of Phase 2 run against the
+  reference template.
 - Upload page and field listing; mapping CRUD; generation for a
   thirdparty with FPDM; free-value prefill page; download and
   attachment to the thirdparty.
 - Tests: upload validation (NFR-1 failing cases: non-PDF, oversized),
   entity isolation (NFR-2), activation replay disable/enable (FR-7).
 
-Acceptance line: FR-1, FR-2, FR-3 pass on the CI instance; security
-pass over the upload path (magic, size, storage, sanitized names,
-forbidden rightless access); page smoke covers the new pages.
+Acceptance line: FR-1, FR-2, FR-3, FR-7 and FR-8 pass on the CI
+instance; security pass over the upload path (magic, size, storage,
+sanitized names, forbidden rightless access); page smoke covers the
+new pages.
 
 ## Phase 2 - Built-in parser and AI proposal (FR-4, FR-5)
 
-- Built-in pure-PHP AcroForm parser (field listing, fill), the second
-  engine of the dual-engine decision.
+- Built-in pure-PHP AcroForm engine (field listing, value reading,
+  fill through an incremental update): the second engine of the
+  dual-engine decision, scope of v1 = classic xref tables, no
+  object streams, no encryption, anything else is a reported
+  limitation, never a silent failure.
 - Disagreement detection between the two filled outputs, the
   on-page notification formatted as an LLM instruction, the full
   syslog entry (NFR-5), the PDFFORM_DUAL_ENGINE toggle.

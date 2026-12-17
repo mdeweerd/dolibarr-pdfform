@@ -53,10 +53,12 @@ its form fields (name, type, page) and stores the file.
 ### FR-2 Field mapping
 
 For each listed field, the manager chooses: a Dolibarr substitution
-tag (the core vocabulary: __MYCOMPANY_*__, __THIRDPARTY_*__,
-__USER_*__, date and free-text tags) or a free value. The mapping is
-memorized per template in llx_pdfform_fieldmap and reused on every
-generation.
+tag of the committed tag dictionary (FR-8) or a free value. A field
+whose name is exactly a known tag (leading and trailing underscores
+included, for example a field named __THIRDPARTY_NAME__) is proposed
+with that tag preselected; every other mapping is explicit. The
+mapping is memorized per template in llx_pdfform_fieldmap and reused
+on every generation.
 
 - Acceptance: the mapping survives an off/on cycle of the module
   (data, not activation state); an unmapped field stays empty in the
@@ -124,6 +126,29 @@ normal admin action) without error and without data loss.
   templates and fieldmaps intact and replays cleanly (tested, not
   assumed).
 
+### FR-8 Reference test template (all known tags)
+
+The repository ships a tag dictionary and a generated AcroForm PDF
+reference template. The dictionary carries every substitution tag
+known to the pinned analysis ref (Dolibarr 24.0), extracted from
+getCommonSubstitutionArray() in htdocs/core/lib/functions.lib.php and
+the element-specific blocks of the same function, grouped by
+category: general (user, mycompany, object, thirdparty, date,
+system, objectamount) then member, ticket, recruitment, holiday,
+project, contract, propal, intervention, shipping, reception,
+attendee, agenda, invoice and the supplier families. The reference
+PDF carries one text field per tag, named exactly like the tag, on a
+page per category. Committed generators produce both artifacts
+deterministically; they are regenerated and recommitted whenever the
+dictionary changes.
+
+- Acceptance: every dictionary tag appears exactly once as a field
+  of the reference PDF, named exactly like the tag; the parser test
+  proves the built-in parser reads every field back; the fill test
+  proves that after a fill run every field carries the value the
+  engine wrote, re-read from the produced file; the generators are
+  byte-deterministic (two runs, identical output).
+
 ## Data model
 
 - llx_pdfform_template: rowid, entity, ref, label, filename, active,
@@ -172,9 +197,11 @@ normal admin action) without error and without data loss.
 
 ## Out of scope (deliberately not built)
 
-- Objects beyond the company and the thirdparty (invoices, orders,
-  interventions, ...): the core tag vocabulary exists, the phase
-  comes later (PLAN.md, Later).
+- Filling objects beyond the company and the thirdparty: the tag
+  vocabulary and the reference template of FR-8 already cover every
+  category, but resolving the tags of invoice, order and the other
+  object families needs their records at fill time; that phase comes
+  later (PLAN.md, Later).
 - Generating PDFs from scratch: Dolibarr document models already do
   that.
 - ODT templates, signature and picture AcroForm fields.
@@ -187,6 +214,6 @@ normal admin action) without error and without data loss.
 ## Acceptance criteria summary
 
 The phases of PLAN.md close their own test and security passes; the
-module is done when FR-1..FR-7 pass their acceptance criteria on the
+module is done when FR-1..FR-8 pass their acceptance criteria on the
 CI instance (Dolibarr 24.0.4, demo dataset) and the page smoke covers
 every page the module adds.
