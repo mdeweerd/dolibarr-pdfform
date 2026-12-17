@@ -43,7 +43,9 @@ deletion or move (enforced by the harness:
 | `langs/fr_FR/pdfform.lang` | French translations. |
 | `sql/llxpdfform.sql` | module tables, idempotent statements. |
 | `class/pdfformtags.class.php` | generated dictionary of the Dolibarr substitution tags, by category (FR-8). |
+| `class/pdfformparser.class.php` | built-in AcroForm reader: classic xref chain, /Fields walk, string decoding (FR-1, FR-4). |
 | `test/phpunit/BootstrapIncludeTest.php` | structural tests of the bootstrap include pattern. |
+| `test/phpunit/PdfFormParserTest.php` | tests of the AcroForm reader against the reference template (FR-8) and its scope refusals. |
 | `tools/pdfform_check/harness.py` | structural harness: manifest coverage, project checks. |
 | `tools/pdfform_check/gen_tag_dictionary.py` | regenerates the tag dictionary from the Dolibarr sources (FR-8). |
 | `tools/pdfform_check/gen_test_pdf.py` | regenerates the all-tags reference PDF from the dictionary (FR-8). |
