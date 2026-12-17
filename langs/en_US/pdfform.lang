@@ -1,0 +1,16 @@
+# PdfForm module - English
+Module109000Name = PDF form filling
+Module109000Desc = Fill AcroForm PDF templates with Dolibarr company and thirdparty data
+
+# PERMISSIONS
+ReadPdfFormTemplates = Read the PDF form templates
+ManagePdfFormTemplates = Manage the PDF form templates
+
+# MENU
+PdfFormHome = PDF form filling
+
+# PAGE
+PdfFormNoTemplateYet = No PDF form template uploaded yet.
+PdfFormSetup = PDF form filling module setup
+PdfFormMaxUploadSize = Maximum size of an uploaded PDF template (MB)
+PdfFormDualEngine = Fill with both engines (FPDM and the built-in parser) and compare their results

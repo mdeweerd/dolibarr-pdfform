@@ -1,0 +1,3 @@
+# PLACEHOLDER - no snapshot yet. The first analyse workflow run
+# (.github/workflows/analyse.yml, grep ^# PLACEHOLDER) replaces this file
+# with the generated baseline; from then on only NEW findings fail.

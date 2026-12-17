@@ -1,0 +1,16 @@
+# PdfForm module - French
+Module109000Name = Remplissage de formulaires PDF
+Module109000Desc = Remplit des formulaires PDF AcroForm à partir des données société et tiers de Dolibarr
+
+# PERMISSIONS
+ReadPdfFormTemplates = Lire les modèles de formulaires PDF
+ManagePdfFormTemplates = Gérer les modèles de formulaires PDF
+
+# MENU
+PdfFormHome = Remplissage de formulaires PDF
+
+# PAGE
+PdfFormNoTemplateYet = Aucun modèle de formulaire PDF téléversé pour le moment.
+PdfFormSetup = Configuration du module de remplissage de formulaires PDF
+PdfFormMaxUploadSize = Taille maximum d'un modèle PDF téléversé (Mo)
+PdfFormDualEngine = Remplir avec les deux moteurs (FPDM et le parseur intégré) et comparer leurs résultats

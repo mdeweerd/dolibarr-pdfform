@@ -1,0 +1,16 @@
+# Downloaded or generated for testing and CI (repo hygiene: git status
+# must stay clean after a full local test run).
+dolibarr/
+dolibarr.tar.gz
+*.phar
+*.swp
+*.log
+
+# Editor and project files
+.buildpath
+.project
+.settings/
+/nbproject
+
+# Module-local configuration, never committed
+/config.php
