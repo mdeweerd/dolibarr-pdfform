@@ -86,9 +86,10 @@ class PdfFormParser
 	private $acroFormObject;
 
 	/**
-	 * Parsed fields: list with the keys name, type, value.
+	 * Parsed fields: list with the keys name, type, value, object
+	 * (object = the object number carrying the /T).
 	 *
-	 * @var array<int, array{name: string, type: string, value: string}>|null
+	 * @var array<int, array{name: string, type: string, value: string, object: int}>|null
 	 */
 	private $fields;
 
@@ -98,6 +99,21 @@ class PdfFormParser
 	 * @var bool
 	 */
 	private $parsed = false;
+
+	/**
+	 * The byte offset of the newest xref section (the last startxref
+	 * value): the /Prev of the next incremental update.
+	 *
+	 * @var int
+	 */
+	private $lastXref = 0;
+
+	/**
+	 * The trailer dictionary of the newest xref section.
+	 *
+	 * @var string
+	 */
+	private $trailer = '';
 
 	/**
 	 * @param string $pdfBytes The complete content of a PDF file
@@ -125,6 +141,7 @@ class PdfFormParser
 		if ($lastStartxref === null) {
 			throw new RuntimeException('pdfform: no startxref keyword: the PDF is truncated or broken');
 		}
+		$this->lastXref = $lastStartxref;
 
 		$sectionOffset = $lastStartxref;
 		$sections = 0;
@@ -158,9 +175,10 @@ class PdfFormParser
 	/**
 	 * The fields of the form, in the order of /Fields.
 	 *
-	 * @return array<int, array{name: string, type: string, value: string}>
+	 * @return array<int, array{name: string, type: string, value: string, object: int}>
 	 *         type is the /FT: Tx (text), Btn (button), Ch (choice),
-	 *         Sig (signature); value is the current /V ('' when unset).
+	 *         Sig (signature); value is the current /V ('' when unset);
+	 *         object is the object number carrying the /T.
 	 * @throws RuntimeException
 	 */
 	public function getFields()
@@ -229,6 +247,38 @@ class PdfFormParser
 	public function getSize()
 	{
 		return $this->size;
+	}
+
+	/**
+	 * The byte offset of the newest xref section: what an incremental
+	 * update cites in its /Prev.
+	 *
+	 * @return int
+	 */
+	public function getLastXrefOffset()
+	{
+		return $this->lastXref;
+	}
+
+	/**
+	 * The trailer dictionary of the newest xref section.
+	 *
+	 * @return string
+	 */
+	public function getTrailerDictionary()
+	{
+		return $this->trailer;
+	}
+
+	/**
+	 * Object number => byte offset of "N 0 obj", newest xref wins.
+	 * PdfFormFiller builds the next xref section from it.
+	 *
+	 * @return array<int, int>
+	 */
+	public function getObjectOffsets()
+	{
+		return $this->offsets;
 	}
 
 	/**
@@ -344,6 +394,10 @@ class PdfFormParser
 		if (strpos($dict, '/Encrypt') !== false) {
 			throw new RuntimeException('pdfform: encrypted PDFs are not supported by the built-in engine (FR-4 scope)');
 		}
+		if ($this->trailer === '') {
+			// The newest section is parsed first: keep its trailer.
+			$this->trailer = $dict;
+		}
 		if (!preg_match('/\/Root\s+([0-9]+)\s+0\s+R/', $dict, $m)) {
 			throw new RuntimeException('pdfform: no /Root in the trailer');
 		}
@@ -458,7 +512,7 @@ class PdfFormParser
 		if ($name !== null) {
 			$type = $this->fieldType($dict, $num);
 			$value = $this->readFieldValue($dict);
-			$this->fields[] = array('name' => $name, 'type' => $type, 'value' => $value);
+			$this->fields[] = array('name' => $name, 'type' => $type, 'value' => $value, 'object' => $num);
 		}
 		$kids = $this->findReferenceArray($dict, '/Kids');
 		foreach ($kids as $kid) {

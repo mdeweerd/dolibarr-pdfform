@@ -78,6 +78,7 @@ final class PdfFormParserTest extends PHPUnit\Framework\TestCase
 		foreach ($this->parsedFixture()->getFields() as $field) {
 			$this->assertSame('Tx', $field['type'], 'field '.$field['name'].' must be a text field');
 			$this->assertSame('', $field['value'], 'field '.$field['name'].' must start empty');
+			$this->assertGreaterThan(0, $field['object'], 'field '.$field['name'].' must carry its object number');
 		}
 	}
 
