@@ -53,7 +53,7 @@ final class BootstrapIncludeTest extends PHPUnit\Framework\TestCase
 		foreach ($this->webEntryPages() as $page) {
 			$code = (string) file_get_contents($page);
 			$this->assertMatchesRegularExpression(
-				"/require_once __DIR__\.'(?:/[\w.-]+)*\/core\/bootstrap\.php';/",
+				"#require_once __DIR__\.'(?:/[\w.-]+)*/core/bootstrap\.php';#",
 				$code,
 				basename($page).' must include core/bootstrap.php through a __DIR__-relative path'
 			);
