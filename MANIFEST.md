@@ -42,6 +42,7 @@ deletion or move (enforced by the harness:
 | `langs/en_US/pdfform.lang` | English translations. |
 | `langs/fr_FR/pdfform.lang` | French translations. |
 | `sql/llxpdfform.sql` | module tables, idempotent statements. |
+| `sql/llx_pdfform.sql` | module tables, idempotent statements (llx_ name played by DolibarrModules::_load_tables). |
 | `class/pdfformtags.class.php` | generated dictionary of the Dolibarr substitution tags, by category (FR-8). |
 | `class/pdfformparser.class.php` | built-in AcroForm reader: classic xref chain, /Fields walk, string decoding (FR-1, FR-4). |
 | `class/pdfformfiller.class.php` | built-in AcroForm writer: incremental update with /NeedAppearances (FR-2, FR-4). |

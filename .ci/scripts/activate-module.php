@@ -89,6 +89,45 @@ if (!$constrow || $constrow->value === null || $constrow->value === '') {
 }
 echo 'Activation const ' . $constname . ' = ' . $constrow->value . ' (entity ' . (int) $constrow->entity . ")\n";
 
+// DolibarrModules::_load_tables() plays only the sql/ files whose name
+// starts with llx_, silently skipping the others: a badly named file
+// leaves the module without its tables and the first page then dies
+// through dol_print_error() (HTTP 202 on the page smoke). Catch the
+// naming here and verify every CREATE TABLE of those files exists
+// after the activation, so the job stops at its actual cause.
+$modulename = getenv('MODULE') ?: $rightsclass;
+$sqldir = $htdocs . '/custom/' . $modulename . '/sql';
+$sqlfiles = is_dir($sqldir) ? (glob($sqldir . '/*.sql') ?: array()) : array();
+$expectedtables = array();
+foreach ($sqlfiles as $sqlfile) {
+	if (substr(basename($sqlfile), 0, 4) !== 'llx_') {
+		fwrite(STDERR, basename($sqlfile) . ' does not start with llx_: DolibarrModules::_load_tables() silently skips such a file, its statements never play at the activation.' . "\n");
+		exit(1);
+	}
+	$sqlcontent = (string) file_get_contents($sqlfile);
+	$nbtabs = (int) preg_match_all('/CREATE TABLE (?:IF NOT EXISTS )?([A-Za-z0-9_]+)/i', $sqlcontent, $matches);
+	for ($i = 0; $i < $nbtabs; $i++) {
+		$expectedtables[$matches[1][$i]] = basename($sqlfile);
+	}
+}
+foreach ($expectedtables as $expectedtable => $fromfile) {
+	$resql = $db->query(
+		"SELECT table_name FROM information_schema.tables"
+		. " WHERE table_schema = DATABASE() AND table_name = '" . $db->escape($expectedtable) . "'"
+	);
+	if (!$resql) {
+		fwrite(STDERR, 'Cannot read information_schema for ' . $expectedtable . ': ' . $db->lasterror() . "\n");
+		exit(1);
+	}
+	$exists = (is_object($db->fetch_object($resql)));
+	$db->free($resql);
+	if (!$exists) {
+		fwrite(STDERR, 'Table ' . $expectedtable . ' (' . $fromfile . ') does not exist after the activation: the module pages would fail on their first query.' . "\n");
+		exit(1);
+	}
+}
+echo 'Checked ' . count($expectedtables) . ' module table(s) of ' . $modulename . "\n";
+
 // The CI reads the pages as user 1 (conf.php forces the authentication to
 // that user). A Dolibarr admin does not implicitly hold the rights of a
 // module - User::loadRights() adds only the user-module rights to an

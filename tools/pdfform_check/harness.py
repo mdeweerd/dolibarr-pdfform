@@ -104,7 +104,7 @@ def check_project(root: Path) -> tuple:
         "core/bootstrap.php",
         "langs/fr_FR/pdfform.lang",
         "langs/en_US/pdfform.lang",
-        "sql/llxpdfform.sql",
+        "sql/llx_pdfform.sql",
         "COPYING",
     ]
     for rel in required:
@@ -150,7 +150,7 @@ def selftest() -> None:
         (root / "langs").mkdir(parents=True)
         (root / "sql").mkdir(parents=True)
         for rel in ["core/modules/modPdfForm.class.php", "langs/fr_FR/pdfform.lang",
-                    "langs/en_US/pdfform.lang", "sql/llxpdfform.sql", "COPYING",
+                    "langs/en_US/pdfform.lang", "sql/llx_pdfform.sql", "COPYING",
                     "core/bootstrap.php"]:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             (root / rel).write_text("x", encoding="utf-8")
@@ -166,7 +166,7 @@ def selftest() -> None:
                       ["MANIFEST.md", "index.php", "admin/setup.php",
                        "core/bootstrap.php", "core/modules/modPdfForm.class.php",
                        "langs/fr_FR/pdfform.lang", "langs/en_US/pdfform.lang",
-                       "sql/llxpdfform.sql", "COPYING"]),
+                       "sql/llx_pdfform.sql", "COPYING"]),
             encoding="utf-8")
         _, problems = run_checks(root)
         assert not problems, f"clean fixture must pass, got {problems}"
