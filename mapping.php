@@ -47,6 +47,7 @@ $tplid = GETPOSTINT('template');
 $fields = null;
 $tplobj = null;
 $proposal = null;
+$doubts = array();
 $extracted = null;
 
 // The selected template, restricted to the current entity
@@ -136,10 +137,24 @@ if ($action === 'ai_propose' && $user->hasRight('pdfform', 'write') && $tplobj &
 			}
 		}
 		$vocabulary = PdfFormTags::getAllTags();
-		$prompt = "You map the fields of a PDF form to Dolibarr substitution tags.\n"
-			."Fields: ".implode(', ', $fieldnames)."\n"
-			."Tag vocabulary: ".implode(', ', $vocabulary)."\n"
-			."Answer only a JSON object mapping each field name to one tag of the vocabulary, or to null when the field must stay a free value.";
+		$prompt = "You map PDF form fields to Dolibarr substitution tags.\n"
+			."\n"
+			."Context: the PDF is the template \"".$tplobj->label."\". You cannot know the purpose of the form beyond that label; use only it.\n"
+			."\n"
+			."Fields:\n"
+			.implode(', ', $fieldnames)."\n"
+			."\n"
+			."Allowed tags (use exactly, no others):\n"
+			.implode(', ', $vocabulary)."\n"
+			."\n"
+			."Rules, in priority order:\n"
+			."1. Map a field only if a tag carries the same information. Otherwise null.\n"
+			."2. Free-text legal clauses, checkbox choices, lists of sub-processors, delays, durations, place of signature, and handwritten signatures: null.\n"
+			."3. Company identifiers follow the French convention: SIREN = __MYCOMPANY_PROFID1__ (or __THIRDPARTY_IDPROF1__ for the third party), SIRET = __MYCOMPANY_PROFID3__ (or __THIRDPARTY_IDPROF3__), TVA intracommunautaire = __MYCOMPANY_VATNUMBER__ (or __THIRDPARTY_TVAINTRA__).\n"
+			."4. Dates: the contract date is the Dolibarr object date. Signature date (\"fait le\") is the generation date, not the object date.\n"
+			."5. If two tags could fit, choose the one specific to the Dolibarr object type over a generic one, and record the rejected one in \"doubts\".\n"
+			."\n"
+			."Output: a single JSON object with two keys: \"mapping\" (one key per input field, value = one allowed tag or null) and \"doubts\" (field => why the mapping was uncertain, {} if none). No extra keys, no comments, no text outside the JSON.";
 		$ai = new Ai($db);
 		$response = $ai->generateContent($prompt);
 		if (is_array($response) && !empty($response['error'])) {
@@ -157,10 +172,20 @@ if ($action === 'ai_propose' && $user->hasRight('pdfform', 'write') && $tplobj &
 			}
 			$decoded = json_decode($json, true);
 			if (is_array($decoded)) {
+				// New shape: {"mapping": {...}, "doubts": {...}}; old shape: the mapping object itself
+				$mapping = (isset($decoded['mapping']) && is_array($decoded['mapping'])) ? $decoded['mapping'] : $decoded;
 				$proposal = array();
-				foreach ($decoded as $fname => $tag) {
+				foreach ($mapping as $fname => $tag) {
 					if (is_string($fname) && is_string($tag) && in_array($tag, $vocabulary, true)) {
 						$proposal[$fname] = $tag;
+					}
+				}
+				if (isset($decoded['doubts']) && is_array($decoded['doubts']) && count($decoded['doubts']) > 0) {
+					$doubts = array();
+					foreach ($decoded['doubts'] as $fname => $why) {
+						if (is_string($fname) && is_string($why)) {
+							$doubts[$fname] = $why;
+						}
 					}
 				}
 				setEventMessages($langs->trans('PdfFormAiProposalNote'), null, 'mesgs');
@@ -323,6 +348,16 @@ if ($tplobj && is_array($fields)) {
 		$i++;
 	}
 	print '</table>';
+
+	// The doubts the AI reported, if any
+	if (count($doubts) > 0) {
+		print '<p class="opacitymedium">'.$langs->trans('PdfFormAiDoubts').'</p>';
+		print '<ul>';
+		foreach ($doubts as $fname => $why) {
+			print '<li>'.dol_escape_htmltag((string) $fname).' : '.dol_escape_htmltag((string) $why).'</li>';
+		}
+		print '</ul>';
+	}
 
 	print $buttons;
 	print '</form>';

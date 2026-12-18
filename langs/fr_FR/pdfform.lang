@@ -90,3 +90,4 @@ PdfFormExtract = Extraire les valeurs
 PdfFormExtracted = Valeurs extraites du PDF rempli (préremplissage du formulaire, rien d'enregistré).
 PdfFormConditionHelp = Condition de cochage (ex : ==5, !=5, >=2, vrai)
 PdfFormBtnCondition = Case cochée si la condition
+PdfFormAiDoubts = Points d'incertitude remontés par l'IA :

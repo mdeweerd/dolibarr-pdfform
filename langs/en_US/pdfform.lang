@@ -90,3 +90,4 @@ PdfFormExtract = Extract the values
 PdfFormExtracted = Values extracted from the filled PDF (form prefill only, nothing saved).
 PdfFormConditionHelp = Check condition (e.g. ==5, !=5, >=2, true)
 PdfFormBtnCondition = Checkbox checked when the condition
+PdfFormAiDoubts = Uncertainties reported by the AI:
