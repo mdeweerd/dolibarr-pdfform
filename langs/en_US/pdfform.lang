@@ -19,11 +19,14 @@ PdfFormDocumentationTab = Documentation
 
 # DOCUMENTATION TAB (FR-9)
 PdfFormDocWhat = What this module does
-PdfFormDocWhatText = PdfForm fills an existing AcroForm PDF (a fillable PDF: Cerfa, DPA, insurance forms, attestations) with Dolibarr data. The workflow is three steps: upload a PDF template once, map its form fields to Dolibarr tags or to free values, then generate a filled copy for any thirdparty. The filled file is offered for download and attached to the thirdparty documents.
+PdfFormDocWhatText = PdfForm fills an existing AcroForm PDF (a fillable PDF: Cerfa, DPA, insurance forms, attestations) with Dolibarr data. The workflow is three steps:
+PdfFormDocStep1 = Upload the PDF template from the menu 'Tools' > 'PDF form filling': that is the module home page, which lists the templates of the entity.
+PdfFormDocStep2 = Map the form fields to Dolibarr tags or to free values (see 'Add or update the tag mapping of a template' below).
+PdfFormDocStep3 = Generate a filled copy for a thirdparty: the filled file is offered for download and attached to the thirdparty documents.
 PdfFormDocRights = Rights
 PdfFormDocRightsText = Read (pdfform:read): open the module pages and generate filled PDFs. Write (pdfform:write): upload templates and add or update their field mapping. This setup page is reserved to administrators.
 PdfFormDocUpload = 1. Upload a PDF template
-PdfFormDocUploadText = From the module home page (Tools menu, PDF form filling), upload an AcroForm PDF. Only PDF files are accepted (magic header %PDF-) up to PDFFORM_MAX_UPLOAD_SIZE MB, set on the Setup tab. The file is stored under the Dolibarr documents directory (documents/pdfform/templates), never inside htdocs, with a sanitized name. Uploading again with the same ref replaces the file and keeps the mapping of the fields that still exist. A PDF without AcroForm fields is refused with a clear message.
+PdfFormDocUploadText = The upload happens from the module home page, reached through the menu 'Tools' > 'PDF form filling'. Only PDF files are accepted (magic header %PDF-) up to PDFFORM_MAX_UPLOAD_SIZE MB, set on the Setup tab. The file is stored under the Dolibarr documents directory (documents/pdfform/templates), never inside htdocs, with a sanitized name. Uploading again with the same ref replaces the file and keeps the mapping of the fields that still exist. A PDF without AcroForm fields is refused with a clear message.
 PdfFormDocMapping = 2. Add or update the tag mapping of a template
 PdfFormDocMappingText = On the mapping page of the template, each listed field (name, type, page) is mapped to a Dolibarr substitution tag of the tag dictionary, or to a free value. A field whose name is exactly a known tag (for example __THIRDPARTY_NAME__) is proposed with that tag preselected; every other mapping is explicit. The mapping is stored per template and survives an off/on cycle of the module. An unmapped field stays empty in the filled PDF, never filled with a placeholder.
 PdfFormDocGenerate = 3. Generate a filled PDF for a thirdparty

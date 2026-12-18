@@ -79,6 +79,11 @@ if ($tab === 'documentation') {
 
 	print '<h3>'.$langs->trans('PdfFormDocWhat').'</h3>';
 	print '<p>'.$langs->trans('PdfFormDocWhatText').'</p>';
+	print '<ol>';
+	print '<li>'.$langs->trans('PdfFormDocStep1').'</li>';
+	print '<li>'.$langs->trans('PdfFormDocStep2').'</li>';
+	print '<li>'.$langs->trans('PdfFormDocStep3').'</li>';
+	print '</ol>';
 
 	print '<h3>'.$langs->trans('PdfFormDocRights').'</h3>';
 	print '<p>'.$langs->trans('PdfFormDocRightsText').'</p>';
