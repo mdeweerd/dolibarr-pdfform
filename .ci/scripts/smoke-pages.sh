@@ -43,8 +43,10 @@ done
 # same instance the way the pages do. A page that answers 200 without
 # its marker while this prints the module on points at the page path,
 # not at the activation, so keep the precheck output next to the
-# failures.
-php "$(dirname "$0")/smoke-precheck.php" || true
+# failures. The first thirdparty socid feeds the hook check below.
+preout=$(php "$(dirname "$0")/smoke-precheck.php" 2>&1 || true)
+echo "${preout}"
+socid=$(echo "${preout}" | sed -n 's/.*socid = \([0-9][0-9]*\).*/\1/p' | head -1)
 
 # Core pages first, then the pages of the module; the module pages are
 # read as user 1, who holds the module rights after
@@ -126,6 +128,51 @@ if [ "${code}" != "200" ] || ! grep -qF -- '__THIRDPARTY_NAME__' "${tmp}/upload-
 	failed=1
 else
 	echo "  ${code}  ${upload} (POST of the reference template: form fields listed)"
+fi
+
+# NFR-1 failing cases: a non-PDF and an oversized upload are both
+# refused with an error message (and the form is shown again).
+echo 'this is not a pdf' > "${tmp}/notpdf.txt"
+code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-notpdf.html" -w '%{http_code}' \
+	-F "token=${token}" -F "action=add" -F "ref=SMOKENOTP" -F "label=Not a pdf" \
+	-F "pdftemplate=@${tmp}/notpdf.txt;type=application/pdf" \
+	"http://127.0.0.1:${port}${upload}")
+if [ "${code}" != "200" ] || ! grep -q 'class="error' "${tmp}/upload-notpdf.html"; then
+	echo "ERROR: the non-PDF upload POST answered ${code} without an error message"
+	failed=1
+else
+	echo "  ${code}  ${upload} (non-PDF refused with a message)"
+fi
+printf '%%PDF-' > "${tmp}/big.pdf"; head -c 6000000 /dev/zero >> "${tmp}/big.pdf"
+code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-big.html" -w '%{http_code}' \
+	-F "token=${token}" -F "action=add" -F "ref=SMOKEBIG" -F "label=Too big" \
+	-F "pdftemplate=@${tmp}/big.pdf;type=application/pdf" \
+	"http://127.0.0.1:${port}${upload}")
+if [ "${code}" != "200" ] || ! grep -q 'class="error' "${tmp}/upload-big.html"; then
+	echo "ERROR: the oversized upload POST answered ${code} without an error message"
+	failed=1
+else
+	echo "  ${code}  ${upload} (oversized upload refused with a message)"
+fi
+
+# Phase 4: the thirdparty card hook adds the generate button on the card
+# of a demo thirdparty, and a page outside the hook context does not.
+if [ -n "${socid}" ]; then
+	card="/societe/card.php?socid=${socid}"
+	code=$(curl -sS -o "${tmp}/card.html" -w '%{http_code}' "http://127.0.0.1:${port}${card}")
+	if [ "${code}" != "200" ] || ! grep -qF -- 'pdfform/generate.php' "${tmp}/card.html"; then
+		echo "ERROR: ${card} answered ${code} without the pdfform generate button (hook not active)"
+		failed=1
+	else
+		echo "  ${code}  ${card}  (generate button present: hook active)"
+	fi
+	code=$(curl -sS -o "${tmp}/list.html" -w '%{http_code}' "http://127.0.0.1:${port}/societe/list.php")
+	if grep -qF -- 'pdfform/generate.php' "${tmp}/list.html"; then
+		echo "ERROR: /societe/list.php carries the pdfform generate button outside the hook context"
+		failed=1
+	else
+		echo "  ${code}  /societe/list.php  (no generate button, as expected)"
+	fi
 fi
 
 if grep -qiE '(PHP Fatal error|PHP Parse error)' "${log}"; then

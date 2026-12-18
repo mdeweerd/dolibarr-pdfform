@@ -176,6 +176,19 @@ jobs:
           if [ ! -s activate-module.log ]; then exit 0; fi
           tail -12 activate-module.log | cut -c1-400 | while IFS= read -r line; do printf '::error::%s\n' "${line}"; done
 
+      # FR-7: a disable/enable cycle replays the sql/ statements cleanly
+      # and leaves the templates and fieldmaps intact (tested, not assumed).
+      - name: Activation replay (off/on cycle, FR-7)
+        run: |
+          set -o pipefail
+          php .ci/scripts/activation-replay.php 2>&1 | tee activation-replay.log
+      - name: Surface the activation replay failure as annotations
+        if: failure()
+        run: |
+          set -uo pipefail
+          if [ ! -s activation-replay.log ]; then exit 0; fi
+          tail -12 activation-replay.log | cut -c1-400 | while IFS= read -r line; do printf '::error::%s\n' "${line}"; done
+
       # One process per test file: a fatal in one file takes that file
       # down, not the whole suite. The structural test files run here
       # too: same runner, same one-process-per-file discipline.

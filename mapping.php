@@ -47,6 +47,7 @@ $tplid = GETPOSTINT('template');
 $fields = null;
 $tplobj = null;
 $proposal = null;
+$extracted = null;
 
 // The selected template, restricted to the current entity
 if ($tplid > 0) {
@@ -155,6 +156,29 @@ if ($action === 'ai_propose' && $user->hasRight('pdfform', 'write') && $tplobj &
 	$action = '';
 }
 
+// FR-6: upload an already filled PDF: its AcroForm values are read and
+// prefill the free-value inputs of the form below, never the database.
+if ($action === 'extract' && $tplobj && is_array($fields) && !empty($_FILES['filledpdf']) && is_array($_FILES['filledpdf'])) {
+	if ($_FILES['filledpdf']['error'] === UPLOAD_ERR_OK) {
+		$bytes = file_get_contents($_FILES['filledpdf']['tmp_name']);
+		if ($bytes !== false && substr($bytes, 0, 5) === '%PDF-') {
+			try {
+				$px = new PdfFormParser($bytes);
+				$px->parse();
+				$extracted = $px->getFieldValues();
+				setEventMessages($langs->trans('PdfFormExtracted'), null, 'mesgs');
+			} catch (RuntimeException $e) {
+				setEventMessages($langs->trans('PdfFormUploadReadError'), null, 'errors');
+			}
+		} else {
+			setEventMessages($langs->trans('PdfFormUploadNotPdf'), null, 'errors');
+		}
+	} else {
+		setEventMessages($langs->trans('PdfFormUploadError'), null, 'errors');
+	}
+	$action = '';
+}
+
 // The stored mapping of the template
 $map = array();
 if ($tplobj) {
@@ -201,6 +225,17 @@ if ($tplobj && is_array($fields)) {
 	$alltags = PdfFormTags::getAllTags();
 	$categories = PdfFormTags::getCategories();
 
+	// FR-6: extraction of the values of an already filled PDF (text PDFs)
+	if ($canwrite) {
+		print '<form name="pdfform_extract" enctype="multipart/form-data" method="POST" action="'.$_SERVER['PHP_SELF'].'">';
+		print '<input type="hidden" name="token" value="'.newToken().'">';
+		print '<input type="hidden" name="template" value="'.(int) $tplobj->rowid.'">';
+		print $langs->trans('PdfFormExtractFromFilled').' ';
+		print '<input type="file" name="filledpdf" accept="application/pdf"> ';
+		print '<button type="submit" class="button" name="action" value="extract">'.$langs->trans('PdfFormExtract').'</button>';
+		print '</form><br>';
+	}
+
 	print '<form name="pdfform_mapping" method="POST" action="'.$_SERVER['PHP_SELF'].'">';
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="template" value="'.(int) $tplobj->rowid.'">';
@@ -232,6 +267,10 @@ if ($tplobj && is_array($fields)) {
 		// The AI proposal prefills the tag when present; nothing is saved yet
 		if (is_array($proposal) && isset($proposal[$fname])) {
 			$curtag = $proposal[$fname];
+		}
+		// FR-6: the values extracted from an uploaded filled PDF prefill the free values
+		if (is_array($extracted) && isset($extracted[$fname])) {
+			$curfree = (string) $extracted[$fname];
 		}
 
 		print '<tr class="oddeven">';

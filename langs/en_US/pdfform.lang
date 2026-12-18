@@ -85,3 +85,6 @@ PdfFormAiConfigure = configure the AI module
 PdfFormAiProposalNote = AI proposal shown as preselection: nothing is saved until you validate.
 PdfFormAiError = The AI proposal failed: %s
 PdfFormDualDisagreement = Disagreement between the two fill engines
+PdfFormExtractFromFilled = Prefill from an already filled PDF:
+PdfFormExtract = Extract the values
+PdfFormExtracted = Values extracted from the filled PDF (form prefill only, nothing saved).

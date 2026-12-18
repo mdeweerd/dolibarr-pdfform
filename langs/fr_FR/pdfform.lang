@@ -85,3 +85,6 @@ PdfFormAiConfigure = configurer le module IA
 PdfFormAiProposalNote = Proposition IA affichée en présélection : rien n'est enregistré avant validation.
 PdfFormAiError = La proposition IA a échoué : %s
 PdfFormDualDisagreement = Désaccord entre les deux moteurs de remplissage
+PdfFormExtractFromFilled = Préremplir depuis un PDF déjà rempli :
+PdfFormExtract = Extraire les valeurs
+PdfFormExtracted = Valeurs extraites du PDF rempli (préremplissage du formulaire, rien d'enregistré).

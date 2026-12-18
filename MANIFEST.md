@@ -18,6 +18,7 @@ deletion or move (enforced by the harness:
 | `.ci/dolibarr-runtime.php` | runtime symbols for the static analysers. |
 | `.ci/phpstan-bootstrap.php` | PHPStan bootstrap. |
 | `.ci/scripts/activate-module.php` | activates the module on the CI instance, grants its rights. |
+| `.ci/scripts/activation-replay.php` | FR-7: off/on cycle replays the sql cleanly, data intact. |
 | `.ci/scripts/setup-test-instance.sh` | loads the Dolibarr demo database, writes conf.php, retags with step5.php. |
 | `.ci/scripts/smoke-pages.sh` | serves the instance, opens the pages, asserts markers. |
 | `.ci/scripts/smoke-precheck.php` | prints the module state the page smoke gates on. |

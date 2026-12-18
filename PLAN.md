@@ -105,6 +105,10 @@ exposed, no upload path yet.
   a disagreement is shown as one copyable notification block and
   journaled to syslog with template ref, field, both values and the
   PHP/FPDM versions (NFR-5). Off: single-engine fill, no comparison.
+  FR-7 is proven on the CI instance by .ci/scripts/activation-replay.php
+  (off/on cycle, data intact, rights re-granted). The page smoke also
+  asserts the NFR-1 failing uploads (non-PDF, oversized) are refused
+  with a message.
 - Tests: upload validation (NFR-1 failing cases: non-PDF, oversized),
   entity isolation (NFR-2), activation replay disable/enable (FR-7).
 
@@ -150,6 +154,11 @@ the AI-off case stays green.
   prefill of the free values; scanned PDFs through the modAi
   file-to-text conversion on explicit request.
 
+  Done (FR-6, text PDFs): mapping.php carries an extraction form; the
+  values of the uploaded filled PDF are read with the built-in parser
+  and land in the free-value inputs only, never in the database; a read
+  failure is reported. Left: scanned PDFs through modAi.
+
 Acceptance line: FR-6 passes; read failures are reported, never
 silent.
 
@@ -161,6 +170,10 @@ silent.
 
 Acceptance line: page smoke covers the hooked pages (one page where
 the hook is not active, one where it is); no core file touched.
+
+  Done: the smoke checks /societe/card.php?socid=<demo thirdparty>
+  carries the generate button (hook active) and /societe/list.php does
+  not (hook inactive); the socid comes from the smoke precheck.
 
 ## Later / on demand
 

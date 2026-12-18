@@ -61,3 +61,13 @@ if ($resql) {
 } else {
 	fwrite(STDERR, "Precheck: cannot read the const rows: " . $db->lasterror() . "\n");
 }
+
+// A thirdparty of the demo dataset, for the hook smoke (the generate
+// button must appear on its card and not on the list page).
+$resql = $db->query(
+	"SELECT MIN(rowid) AS socid FROM " . MAIN_DB_PREFIX . "societe WHERE entity IN (" . getEntity('societe') . ")"
+);
+if ($resql && ($obj = $db->fetch_object($resql)) && $obj->socid) {
+	echo 'Precheck: first thirdparty socid = ' . (int) $obj->socid . "\n";
+	$db->free($resql);
+}
