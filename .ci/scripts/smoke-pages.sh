@@ -148,7 +148,9 @@ code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-big.html" 
 	-F "token=${token}" -F "action=add" -F "ref=SMOKEBIG" -F "label=Too big" \
 	-F "pdftemplate=@${tmp}/big.pdf;type=application/pdf" \
 	"http://127.0.0.1:${port}${upload}")
-if [ "${code}" != "200" ] || ! grep -q 'maximum allowed size' "${tmp}/upload-big.html"; then
+# (a file beyond PHP's own upload_max_filesize is refused by PHP itself
+# with the generic upload error, still a refusal with a message)
+if [ "${code}" != "200" ] || ! grep -qE 'maximum allowed size|while uploading' "${tmp}/upload-big.html"; then
 	echo "ERROR: the oversized upload POST answered ${code} without an error message"
 	failed=1
 else
