@@ -27,6 +27,7 @@ parameters:
 		- index.php
 		- upload.php
 		- generate.php
+		- mapping.php
 	scanDirectories:
 		- dolibarr/htdocs/core
 		- dolibarr/htdocs/societe/class

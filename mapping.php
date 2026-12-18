@@ -1,0 +1,271 @@
+<?php
+/* Copyright (C) 2026 MDW <mdeweerd@users.noreply.github.com>
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+/**
+ * \file    mapping.php
+ * \ingroup pdfform
+ * \brief   Field mapping of a PDF template (FR-2): each form field is
+ *          mapped to a Dolibarr substitution tag or to a free value,
+ *          with an AI proposal button (FR-5) through the Dolibarr AI
+ *          module when it is available.
+ */
+require_once __DIR__.'/core/bootstrap.php';
+require_once __DIR__.'/class/pdfformparser.class.php';
+require_once __DIR__.'/class/pdfformtags.class.php';
+// files.lib.php is NOT loaded by the Dolibarr entry script: the pages
+// that use the file helpers must require it themselves.
+require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
+
+global $conf, $db, $langs, $user;
+
+// Load translation files required by the page
+$langs->loadLangs(['admin', 'pdfform@pdfform']);
+
+// Access control
+if (!$user->hasRight('pdfform', 'read')) {
+	accessforbidden();
+}
+
+// Parameters
+$action = GETPOST('action', 'aZ09');
+$tplid = GETPOSTINT('template');
+
+$fields = null;
+$tplobj = null;
+$proposal = null;
+
+// The selected template, restricted to the current entity
+if ($tplid > 0) {
+	$sql = "SELECT rowid, ref, label, filename FROM ".MAIN_DB_PREFIX."pdfform_template WHERE rowid = ".$tplid." AND entity IN (".getEntity('pdfform_template').")";
+	$resql = $db->query($sql);
+	$tplobj = $resql ? $db->fetch_object($resql) : null;
+	if ($tplobj) {
+		$srcfile = DOL_DATA_ROOT.'/pdfform/templates/'.$tplobj->filename;
+		$pdfbytes = is_file($srcfile) ? file_get_contents($srcfile) : false;
+		if ($pdfbytes !== false) {
+			try {
+				$parser = new PdfFormParser($pdfbytes);
+				$parser->parse();
+				$fields = $parser->getFields();
+			} catch (RuntimeException $e) {
+				dol_syslog('pdfform mapping: parser refused the template: '.$e->getMessage(), LOG_WARNING);
+			}
+		}
+	}
+}
+
+/*
+ * Actions
+ */
+if ($action === 'save' && $user->hasRight('pdfform', 'write') && $tplobj && is_array($fields)) {
+	$postedtags = GETPOST('mapping_tag', 'array');
+	$postedfrees = GETPOST('free_value', 'array');
+	$postednames = GETPOST('fieldname', 'array');
+	if (!is_array($postedtags)) {
+		$postedtags = array();
+	}
+	if (!is_array($postedfrees)) {
+		$postedfrees = array();
+	}
+	if (!is_array($postednames)) {
+		$postednames = array();
+	}
+	$position = 0;
+	foreach ($postednames as $i => $fname) {
+		$fname = (string) $fname;
+		$tag = isset($postedtags[$i]) ? (string) $postedtags[$i] : '';
+		$free = isset($postedfrees[$i]) ? (string) $postedfrees[$i] : '';
+		$mapping_type = ($tag !== '') ? 'tag' : 'free';
+		// Upsert the mapping row of the field
+		$sql = "SELECT rowid FROM ".MAIN_DB_PREFIX."pdfform_fieldmap WHERE fk_template = ".(int) $tplobj->rowid." AND fieldname = '".$db->escape($fname)."'";
+		$resqlmap = $db->query($sql);
+		$existing = $resqlmap ? $db->fetch_object($resqlmap) : null;
+		if ($existing) {
+			$sql = "UPDATE ".MAIN_DB_PREFIX."pdfform_fieldmap SET mapping_type = '".$mapping_type."', tag = ".($tag !== '' ? "'".$db->escape($tag)."'" : "NULL").", free_value = '".$db->escape($free)."', position = ".$position.", tms = '".$db->idate(dol_now())."' WHERE rowid = ".(int) $existing->rowid;
+		} else {
+			$sql = "INSERT INTO ".MAIN_DB_PREFIX."pdfform_fieldmap (fk_template, fieldname, fieldtype, mapping_type, tag, free_value, position, tms)";
+			$sql .= " VALUES (".(int) $tplobj->rowid.", '".$db->escape($fname)."', '', '".$mapping_type."', ".($tag !== '' ? "'".$db->escape($tag)."'" : "NULL").", '".$db->escape($free)."', ".$position.", '".$db->idate(dol_now())."')";
+		}
+		$db->query($sql);
+		$position++;
+	}
+	setEventMessages($langs->trans('PdfFormMappingSaved'), null, 'mesgs');
+	$action = '';
+}
+
+// AI mapping proposal (FR-5): the field list and the tag vocabulary go
+// to the Dolibarr AI module; nothing is saved until the manager validates.
+if ($action === 'ai_propose' && $user->hasRight('pdfform', 'write') && $tplobj && is_array($fields)) {
+	if (!isModEnabled('ai')) {
+		$msg = $langs->trans('PdfFormAiNotAvailable');
+		if ($user->admin) {
+			$msg .= ' '.$langs->trans('PdfFormAiEnableHint')
+				.' <a href="'.DOL_URL_ROOT.'/admin/modules.php">'.$langs->trans('PdfFormAiActivateModule').'</a>'
+				.' - <a href="'.DOL_URL_ROOT.'/ai/admin/setup.php">'.$langs->trans('PdfFormAiConfigure').'</a>';
+		}
+		setEventMessages($msg, null, 'errors');
+	} else {
+		require_once DOL_DOCUMENT_ROOT.'/ai/class/ai.class.php';
+		$fieldnames = array();
+		foreach ($fields as $field) {
+			if (is_array($field) && isset($field['name']) && is_string($field['name'])) {
+				$fieldnames[] = $field['name'];
+			}
+		}
+		$vocabulary = PdfFormTags::getAllTags();
+		$prompt = "You map the fields of a PDF form to Dolibarr substitution tags.\n"
+			."Fields: ".implode(', ', $fieldnames)."\n"
+			."Tag vocabulary: ".implode(', ', $vocabulary)."\n"
+			."Answer only a JSON object mapping each field name to one tag of the vocabulary, or to null when the field must stay a free value.";
+		$ai = new Ai($db);
+		$response = $ai->generateContent($prompt);
+		if (is_array($response) && !empty($response['error'])) {
+			setEventMessages($langs->trans('PdfFormAiError', (string) $response['message']), null, 'errors');
+		} elseif (is_string($response)) {
+			$decoded = json_decode($response, true);
+			if (is_array($decoded)) {
+				$proposal = array();
+				foreach ($decoded as $fname => $tag) {
+					if (is_string($fname) && is_string($tag) && in_array($tag, $vocabulary, true)) {
+						$proposal[$fname] = $tag;
+					}
+				}
+				setEventMessages($langs->trans('PdfFormAiProposalNote'), null, 'mesgs');
+			} else {
+				setEventMessages($langs->trans('PdfFormAiError', 'unparsable answer'), null, 'errors');
+			}
+		} else {
+			setEventMessages($langs->trans('PdfFormAiError', 'empty answer'), null, 'errors');
+		}
+	}
+	$action = '';
+}
+
+// The stored mapping of the template
+$map = array();
+if ($tplobj) {
+	$sqlmap = "SELECT fieldname, mapping_type, tag, free_value FROM ".MAIN_DB_PREFIX."pdfform_fieldmap WHERE fk_template = ".(int) $tplobj->rowid;
+	$resqlmap = $db->query($sqlmap);
+	if ($resqlmap) {
+		while ($objmap = $db->fetch_object($resqlmap)) {
+			$map[(string) $objmap->fieldname] = $objmap;
+		}
+	}
+}
+
+/*
+ * View
+ */
+$title = $langs->trans('PdfFormMappingPage');
+llxHeader('', $title, '');
+dol_htmloutput_events();
+
+print_barre_liste($title, 0, $_SERVER['PHP_SELF'], 'template='.$tplid, '', '', '', -1, '', 'generic', 0, '');
+
+// Template selector (the mapping page is reached from the list, but
+// stays reachable directly)
+print '<form name="pdfform_mapping_select" method="GET" action="'.$_SERVER['PHP_SELF'].'">';
+print '<table class="noborder centpercent">';
+print '<tr class="liste_titre"><td>'.$langs->trans('PdfFormTemplate').'</td><td></td></tr>';
+print '<tr class="oddeven"><td>';
+print '<select name="template" onchange="this.form.submit()">';
+print '<option value="0">'.($tplobj ? dol_escape_htmltag($tplobj->ref.' - '.$tplobj->label) : $langs->trans('PdfFormSelectTemplate')).'</option>';
+$sqlt = "SELECT rowid, ref, label FROM ".MAIN_DB_PREFIX."pdfform_template WHERE entity IN (".getEntity('pdfform_template').") ORDER BY label ASC";
+$resqlt = $db->query($sqlt);
+if ($resqlt) {
+	while ($objt = $db->fetch_object($resqlt)) {
+		print '<option value="'.(int) $objt->rowid.'"'.((int) $objt->rowid === $tplid ? ' selected' : '').'>'.dol_escape_htmltag($objt->ref.' - '.$objt->label).'</option>';
+	}
+}
+print '</select>';
+print '</td><td></td></tr>';
+print '</table>';
+print '</form>';
+
+if ($tplobj && is_array($fields)) {
+	$canwrite = $user->hasRight('pdfform', 'write');
+	$alltags = PdfFormTags::getAllTags();
+	$categories = PdfFormTags::getCategories();
+
+	print '<form name="pdfform_mapping" method="POST" action="'.$_SERVER['PHP_SELF'].'">';
+	print '<input type="hidden" name="token" value="'.newToken().'">';
+	print '<input type="hidden" name="template" value="'.(int) $tplobj->rowid.'">';
+
+	print '<table class="noborder centpercent">';
+	print '<tr class="liste_titre">';
+	print '<td>'.$langs->trans('Name').'</td>';
+	print '<td>'.$langs->trans('Type').'</td>';
+	print '<td>'.$langs->trans('PdfFormMapping').'</td>';
+	print '<td>'.$langs->trans('PdfFormFreeValue').'</td>';
+	print '</tr>';
+
+	$i = 0;
+	foreach ($fields as $field) {
+		if (!is_array($field) || !isset($field['name']) || !is_string($field['name'])) {
+			continue;
+		}
+		$fname = $field['name'];
+		$curtag = '';
+		$curfree = '';
+		if (isset($map[$fname])) {
+			if ($map[$fname]->mapping_type === 'tag' && $map[$fname]->tag !== null) {
+				$curtag = (string) $map[$fname]->tag;
+			}
+			if ($map[$fname]->free_value !== null) {
+				$curfree = (string) $map[$fname]->free_value;
+			}
+		}
+		// The AI proposal prefills the tag when present; nothing is saved yet
+		if (is_array($proposal) && isset($proposal[$fname])) {
+			$curtag = $proposal[$fname];
+		}
+
+		print '<tr class="oddeven">';
+		print '<td>'.dol_escape_htmltag($fname).'<input type="hidden" name="fieldname['.$i.']" value="'.dol_escape_htmltag($fname).'"></td>';
+		print '<td>'.dol_escape_htmltag(isset($field['type']) ? (string) $field['type'] : '').'</td>';
+		print '<td><select name="mapping_tag['.$i.']"'.($canwrite ? '' : ' disabled').'>';
+		print '<option value="">('.$langs->trans('PdfFormFreeValue').')</option>';
+		foreach ($categories as $catkey => $catlabel) {
+			print '<optgroup label="'.dol_escape_htmltag(is_string($catlabel) ? $catlabel : (string) $catkey).'">';
+			foreach ($alltags as $tag) {
+				if (PdfFormTags::getCategoryOf($tag) === $catkey) {
+					print '<option value="'.dol_escape_htmltag($tag).'"'.($tag === $curtag ? ' selected' : '').'>'.dol_escape_htmltag($tag).'</option>';
+				}
+			}
+			print '</optgroup>';
+		}
+		print '</select></td>';
+		print '<td><input type="text" name="free_value['.$i.']" size="32" value="'.dol_escape_htmltag($curfree).'"'.($canwrite ? '' : ' readonly').'></td>';
+		print '</tr>';
+		$i++;
+	}
+	print '</table>';
+
+	if ($canwrite) {
+		print '<div class="center">';
+		print '<button type="submit" class="button" name="action" value="save">'.$langs->trans('PdfFormSaveMapping').'</button>';
+		print ' <button type="submit" class="button" name="action" value="ai_propose">'.$langs->trans('PdfFormAiPropose').'</button>';
+		print '</div>';
+	}
+	print '</form>';
+} elseif ($tplobj) {
+	print '<p class="opacitymedium">'.$langs->trans('PdfFormUploadReadError').'</p>';
+}
+
+llxFooter();
+
+$db->close();

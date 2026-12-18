@@ -103,7 +103,8 @@ $nb = 0;
 while ($obj = $db->fetch_object($resql)) {
 	$nb++;
 	print '<tr class="oddeven">';
-	print '<td>'.dol_escape_htmltag($obj->ref).'</td>';
+	// The ref links to the mapping page of the template (FR-2)
+	print '<td><a href="'.dol_buildpath('/pdfform/mapping.php', 1).'?template='.(int) $obj->rowid.'">'.dol_escape_htmltag($obj->ref).'</a></td>';
 	print '<td>'.dol_escape_htmltag($obj->label).'</td>';
 	// Document class of the template: shown, settable, clearable (empty option)
 	print '<td>';

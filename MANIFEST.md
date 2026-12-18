@@ -43,6 +43,7 @@ deletion or move (enforced by the harness:
 | `index.php` | module home page: the template list. |
 | `upload.php` | upload page of a PDF template (FR-1). |
 | `generate.php` | generation page: pick a template and a thirdparty, fill, download, attach (FR-3). |
+| `mapping.php` | field mapping page of a template (FR-2) with the AI proposal button (FR-5). |
 | `langs/en_US/pdfform.lang` | English translations. |
 | `langs/fr_FR/pdfform.lang` | French translations. |
 | `sql/llx_pdfform.sql` | module tables, idempotent statements (llx_ name played by DolibarrModules::_load_tables). |

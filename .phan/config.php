@@ -64,6 +64,7 @@ return [
 		'index.php',
 		'upload.php',
 		'generate.php',
+		'mapping.php',
 	],
 
 	'directory_list' => [

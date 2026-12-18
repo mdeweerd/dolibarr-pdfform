@@ -13,8 +13,8 @@ Anything not yet actionable goes to the issue tracker.
       on-page LLM-instruction notification, syslog entry,
       PDFFORM_DUAL_ENGINE toggle (PLAN.md, Phase 2; the engine itself
       and its tests are done).
-- [ ] Mapping CRUD (FR-2), the remaining UI side of Phase 1 (upload,
-      field listing, document class and the generation page of FR-3
-      are done).
+- [ ] FR-6 extraction of values from an uploaded filled PDF, and the
+      remaining Phase 1 polish (upload, field listing, document class,
+      mapping CRUD and the generation page are done).
 - [ ] Owner action: check the module number 109000 is unused on the
       target Dolibarr instance.

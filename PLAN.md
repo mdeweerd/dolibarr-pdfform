@@ -88,8 +88,14 @@ exposed, no upload path yet.
   copy is stored under documents/pdfform/output, offered for download
   and attached to the thirdparty's Documents tab. The thirdparty card
   gains a 'Generate a filled PDF' button through the thirdpartycard
-  hook (core/class/actions_pdfform.class.php). Left in this phase:
-  mapping CRUD, FPDM vendoring, dual-engine comparison.
+  hook (core/class/actions_pdfform.class.php). mapping.php (FR-2)
+  lists the fields of a template (reached from the ref link of the
+  list) and saves each field as a tag of the dictionary or a free
+  value; its AI proposal button (FR-5) sends the field list and the
+  tag vocabulary to the Dolibarr AI module, and when the module is not
+  enabled it suggests an admin to activate it (admin/modules.php) and
+  configure it (/ai/admin/setup.php). Left in this phase:
+  FPDM vendoring, dual-engine comparison.
 - Tests: upload validation (NFR-1 failing cases: non-PDF, oversized),
   entity isolation (NFR-2), activation replay disable/enable (FR-7).
 
