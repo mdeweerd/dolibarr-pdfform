@@ -93,6 +93,8 @@ class modPdfForm extends DolibarrModules
 		$this->const = [
 			0 => ['PDFFORM_MAX_UPLOAD_SIZE', 'chaine', '5', 'Maximum size (MB) of an uploaded PDF template', 0, 'current', 0],
 			1 => ['PDFFORM_DUAL_ENGINE', 'bool', 1, 'Fill with both engines and compare their results', 1, 'current', 0],
+			2 => ['PDFFORM_TEMPLATE_ADDON', 'chaine', 'mod_pdfform_simple', 'Numbering model of the PDF templates', 0, 'current', 0],
+			3 => ['PDFFORM_TEMPLATE_MASK', 'chaine', 'PF{yy}-{0000}', 'Mask of the template refs (codes {yy}, {mm}, {0000})', 0, 'current', 0],
 		];
 
 		// Dictionaries

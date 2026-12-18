@@ -37,6 +37,7 @@ deletion or move (enforced by the harness:
 | `admin/setup.php` | module setup page. |
 | `core/bootstrap.php` | single entry point loading main.inc.php for every page. |
 | `core/modules/modPdfForm.class.php` | module descriptor. |
+| `core/modules/pdfform/mod_pdfform_simple.class.php` | numbering model of the template refs (mask PDFFORM_TEMPLATE_MASK). |
 | `docs/SPECIFICATION.md` | specification, single source of truth. |
 | `index.php` | module home page: the template list. |
 | `upload.php` | upload page of a PDF template (FR-1). |

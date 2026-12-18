@@ -44,13 +44,34 @@ $action = GETPOST('action', 'aZ09');
 $maxsizemb = (int) getDolGlobalString('PDFFORM_MAX_UPLOAD_SIZE', '5');
 $maxsize = $maxsizemb * 1024 * 1024;
 
+// Numbering of the template refs: the form proposes the mask with the
+// counter shown as '(PROV)'; the real number is taken on upload (FR-1)
+$numrefaddon = (string) preg_replace('/[^a-z0-9_]/i', '', getDolGlobalString('PDFFORM_TEMPLATE_ADDON', 'mod_pdfform_simple'));
+if ($numrefaddon !== '') {
+	require_once __DIR__.'/core/modules/pdfform/'.$numrefaddon.'.class.php';
+}
+$mask = getDolGlobalString('PDFFORM_TEMPLATE_MASK', 'PF{yy}-{0000}');
+$proposedref = (string) preg_replace('/\{yyyy\}/i', date('Y'), $mask);
+$proposedref = (string) preg_replace('/\{yy\}/i', date('y'), $proposedref);
+$proposedref = (string) preg_replace('/\{mm\}/i', date('m'), $proposedref);
+$proposedref = (string) preg_replace('/\{dd\}/i', date('d'), $proposedref);
+$proposedref = (string) preg_replace('/\{0+\}/', '(PROV)', $proposedref);
+
 $uploadedfields = null;
 
 /*
  * Actions
  */
 if ($action === 'add' && !empty($_FILES['pdftemplate']) && is_array($_FILES['pdftemplate'])) {
-	$ref = strtoupper(GETPOST('ref', 'aZ09'));
+	$ref = strtoupper((string) preg_replace('/[^A-Z0-9\-()]/', '', GETPOST('ref', 'alpha')));
+	if (strpos($ref, '(PROV)') !== false && $numrefaddon !== '' && class_exists($numrefaddon)) {
+		// The proposed provisional ref: (PROV) takes the real next number now
+		$modnum = new $numrefaddon();
+		$next = $modnum->getNextValue(null, null);
+		if (is_string($next) && (string) preg_match('/^[A-Z0-9\-]+$/i', $next)) {
+			$ref = strtoupper($next);
+		}
+	}
 	$label = GETPOST('label', 'alphanohtml');
 
 	if (empty($ref) || empty($label)) {
@@ -149,7 +170,7 @@ print '<td>'.$langs->trans('Parameter').'</td>';
 print '<td>'.$langs->trans('Value').'</td>';
 print '</tr>';
 print '<tr class="oddeven"><td><label for="ref">'.$langs->trans('Ref').'</label></td>';
-print '<td><input type="text" id="ref" name="ref" size="32" maxlength="64" required></td></tr>';
+print '<td><input type="text" id="ref" name="ref" size="32" maxlength="64" required value="'.dol_escape_htmltag($proposedref).'"></td></tr>';
 print '<tr class="oddeven"><td><label for="label">'.$langs->trans('Label').'</label></td>';
 print '<td><input type="text" id="label" name="label" size="48" maxlength="255" required></td></tr>';
 print '<tr class="oddeven"><td>'.$langs->trans('PdfFormUploadFile').'</td>';

@@ -77,7 +77,10 @@ exposed, no upload path yet.
   fields. index.php carries the '+' button to it (write right only).
   The documentation tab of admin/setup.php links to the module home
   page with the idmenu read from llx_menu through the module's own menu
-  parameters. The page smoke covers upload.php. Left in this phase:
+  parameters. The page smoke covers upload.php. The ref is proposed from
+  the numbering model mod_pdfform_simple (mask PDFFORM_TEMPLATE_MASK,
+  default 'PF{yy}-{0000}') with the counter shown as '(PROV)'; the number
+  is taken when the template is uploaded. Left in this phase:
   mapping CRUD, generation, FPDM vendoring.
 - Tests: upload validation (NFR-1 failing cases: non-PDF, oversized),
   entity isolation (NFR-2), activation replay disable/enable (FR-7).
