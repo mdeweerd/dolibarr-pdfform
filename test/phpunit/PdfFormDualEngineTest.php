@@ -98,4 +98,61 @@ final class PdfFormDualEngineTest extends PHPUnit\Framework\TestCase
 			unlink($tmp);
 		}
 	}
+
+	public function testGenerateSequenceHandlesEmptyValuesAndReadableFpdmOutput(): void
+	{
+		$original = file_get_contents(__DIR__.'/../fixtures/pdfform_all_tags.pdf');
+		$incremental = (new PdfFormFiller())->fill($original, array('__THIRDPARTY_NAME__' => 'test'));
+		$parser = new PdfFormParser($incremental);
+		$parser->parse();
+		$fields = $parser->getFields();
+		$values = array();
+		$byName = array();
+		foreach ($fields as $field) {
+			if (!is_array($field) || !isset($field['name'], $field['type'])) {
+				continue;
+			}
+			$name = (string) $field['name'];
+			$byName[$name] = $field;
+			$values[$name] = $field['type'] === 'Btn' ? '0' : '';
+		}
+		$values['__THIRDPARTY_NAME__'] = 'ACME';
+
+		$tmp = tempnam(sys_get_temp_dir(), 'pdfform-');
+		$this->assertNotFalse($tmp);
+		file_put_contents($tmp, $incremental);
+		$warnings = array();
+		set_error_handler(function ($severity, $message, $file, $line) use (&$warnings) {
+			if ($severity !== E_DEPRECATED && $severity !== E_USER_DEPRECATED) {
+				$warnings[] = $message.' @ '.$file.':'.$line;
+			}
+			return true;
+		});
+		try {
+			$fpdm = new FPDM($tmp);
+			$fpdm->halt_mode = false;
+			$fpdm->Merge();
+			foreach ($values as $name => $value) {
+				if (isset($byName[$name]['type']) && $byName[$name]['type'] === 'Btn') {
+					$fpdm->useCheckboxParser = true;
+					$fpdm->set_field_checkbox($name, 'Off');
+				} else {
+					$fpdm->set_field_value('text', $name, (string) $value);
+				}
+			}
+			$fpdm->fix_xref_table();
+			$fpdm->fix_xref_start();
+			$output = $fpdm->Output('S');
+			$reader = new PdfFormParser($output);
+			$reader->parse();
+			$actual = $reader->getFieldValues();
+		} finally {
+			restore_error_handler();
+			unlink($tmp);
+		}
+
+		$this->assertSame(array(), $warnings, implode("\n", $warnings));
+		$this->assertSame('', $actual['__EVENT_DATE_TZUSER__']);
+		$this->assertSame('ACME', $actual['__THIRDPARTY_NAME__']);
+	}
 }

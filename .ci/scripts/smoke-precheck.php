@@ -62,12 +62,13 @@ if ($resql) {
 	fwrite(STDERR, "Precheck: cannot read the const rows: " . $db->lasterror() . "\n");
 }
 
-// A thirdparty of the demo dataset, for the hook smoke (the generate
-// button must appear on its card and not on the list page).
+// Prefer thirdparty 65 when the dump contains it; otherwise use the first
+// thirdparty for the hook and generate smokes.
 $resql = $db->query(
-	"SELECT MIN(rowid) AS socid FROM " . MAIN_DB_PREFIX . "societe WHERE entity IN (" . getEntity('societe') . ")"
+	"SELECT rowid AS socid FROM " . MAIN_DB_PREFIX . "societe WHERE entity IN (" . getEntity('societe') . ")"
+	. " ORDER BY CASE WHEN rowid = 65 THEN 0 ELSE 1 END, rowid ASC LIMIT 1"
 );
 if ($resql && ($obj = $db->fetch_object($resql)) && $obj->socid) {
-	echo 'Precheck: first thirdparty socid = ' . (int) $obj->socid . "\n";
+	echo 'Precheck: thirdparty socid = ' . (int) $obj->socid . "\n";
 	$db->free($resql);
 }

@@ -160,6 +160,8 @@ if ($action === 'generate') {
 									$fpdm->set_field_value('text', (string) $fname, (string) $fvalue);
 								}
 							}
+							$fpdm->fix_xref_table();
+							$fpdm->fix_xref_start();
 							$fpdmout = $fpdm->Output('S');
 							$pfpdm = new PdfFormParser(is_string($fpdmout) ? $fpdmout : '');
 							$pfpdm->parse();

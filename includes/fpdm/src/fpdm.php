@@ -1324,6 +1324,7 @@ if (!call_user_func_array('class_exists', $__tmp)) {
 		**/
 		function _bin2hex($str) {
 		//----------------------
+			if ($str === '') return '';
 			$hex = "";
 			$i = 0;
 			do {

@@ -43,7 +43,7 @@ done
 # same instance the way the pages do. A page that answers 200 without
 # its marker while this prints the module on points at the page path,
 # not at the activation, so keep the precheck output next to the
-# failures. The first thirdparty socid feeds the hook check below.
+# failures. The precheck thirdparty socid feeds the hook and generate checks below.
 preout=$(php "$(dirname "$0")/smoke-precheck.php" 2>&1 || true)
 echo "${preout}"
 socid=$(echo "${preout}" | sed -n 's/.*socid = \([0-9][0-9]*\).*/\1/p' | head -1)
@@ -301,17 +301,31 @@ else
 		echo "ERROR: generate.php POSTs require the precheck thirdparty socid"
 		failed=1
 	else
+		generate_url="http://127.0.0.1:${port}${generate}?socid=${socid}"
+		log_offset=$(wc -c < "${log}")
+		code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" \
+			-o "${tmp}/get-generate.html" -w '%{http_code}' "${generate_url}")
+		check_response 'generate.php GET' "${tmp}/get-generate.html" "${code}" \
+			'pdfform_generate' "name=\"socid\" value=\"${socid}\""
+		# The authenticated GET may renew the CSRF token. Read the token from
+		# its form before using this session for the following POSTs.
+		token=$(sed -n 's/.*name="token" value="\([^"]*\)".*/\1/p' "${tmp}/get-generate.html" | head -1)
+
 		post "${tmp}/post-generate-select.html" \
-			-F "action=select" -F "socid=${socid}" -F "template=${template}" \
-			"http://127.0.0.1:${port}${generate}"
+			-F "action=select" -F "template=${template}" \
+			"${generate_url}"
 		check_response 'generate.php action=select' "${tmp}/post-generate-select.html" "${code}" \
 			'pdfform_generate' '__THIRDPARTY_NAME__'
 
 		post "${tmp}/post-generate.html" \
-			-F "action=generate" -F "socid=${socid}" -F "template=${template}" \
-			"http://127.0.0.1:${port}${generate}"
+			-F "action=generate" -F "template=${template}" \
+			"${generate_url}"
 		check_response 'generate.php action=generate' "${tmp}/post-generate.html" "${code}" \
 			'Document generated' 'document.php'
+		if grep -qF 'FPDM output unreadable' "${tmp}/post-generate.html" || grep -qF 'field *' "${tmp}/post-generate.html"; then
+			echo "ERROR: generate.php returned a dual-engine fallback"
+			failed=1
+		fi
 	fi
 fi
 

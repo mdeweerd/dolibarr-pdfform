@@ -36,6 +36,14 @@ class FPDM
 	{
 	}
 
+	public function fix_xref_table()
+	{
+	}
+
+	public function fix_xref_start()
+	{
+	}
+
 	public function set_field_value($type, $name, $value)
 	{
 	}
