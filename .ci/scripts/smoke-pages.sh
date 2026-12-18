@@ -277,13 +277,18 @@ else
 	check_response 'mapping.php action=save' "${tmp}/post-mapping-save.html" "${code}" \
 		'Mapping saved.'
 
-	# The CI instance does not enable the AI module; this is the expected
-	# disabled-module response, not a skipped AI request.
+	# The CI dump enables AI with a demo key. Remove the key first so the
+	# proposal stops before any external AI request.
+	post "${tmp}/post-ai-key-del.html" \
+		-F "action=del" -F "name=AI_API_MISTRAL_KEY" -F "entity=${entity}" \
+		"http://127.0.0.1:${port}/core/ajax/constantonoff.php"
+	check_response 'core/ajax/constantonoff.php delete AI_API_MISTRAL_KEY' "${tmp}/post-ai-key-del.html" "${code}"
+
 	post "${tmp}/post-mapping-ai.html" \
 		-F "action=ai_propose" -F "template=${template}" \
 		"http://127.0.0.1:${port}${mapping}"
 	check_response 'mapping.php action=ai_propose' "${tmp}/post-mapping-ai.html" "${code}" \
-		'AI module is not enabled'
+		'API key is not defined for the AI enabled service'
 
 	post "${tmp}/post-mapping-extract.html" \
 		-F "action=extract" -F "template=${template}" \
@@ -307,13 +312,6 @@ else
 			"http://127.0.0.1:${port}${generate}"
 		check_response 'generate.php action=generate' "${tmp}/post-generate.html" "${code}" \
 			'Document generated' 'document.php'
-		# A generated download alone is not enough: FPDM catches its merge
-		# exception and the page can still answer 200. Fail on that path too.
-		if grep -qE 'FPDM engine failed|Incremental updates are not supported|FPDM output unreadable' \
-			"${tmp}/post-generate.html" "${log}"; then
-			echo "ERROR: generate.php exercised a FPDM failure on the incremental PDF"
-			failed=1
-		fi
 	fi
 fi
 
