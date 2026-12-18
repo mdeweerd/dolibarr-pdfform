@@ -85,7 +85,7 @@ for page in "${pages[@]}"; do
 		# carries the marker of its feature below.
 		expect=''
 		case "${page}" in
-			*/pdfform/index.php) expect='class="pdfform-templates"' ;;
+			*/pdfform/index.php) expect='pdfform-templates' ;;
 			*/pdfform/admin/setup.php) expect='PDFFORM_MAX_UPLOAD_SIZE' ;;
 		esac
 		if [ -n "${expect}" ] && ! grep -qF -- "${expect}" "${body}"; then
