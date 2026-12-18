@@ -2567,6 +2567,7 @@ if (!call_user_func_array('class_exists', $__tmp)) {
 			if(strpos($content,'/ObjStm')!==false) return true;
 			if(strpos($content,'/Linearized')!==false) return true;
 			if(preg_match('/\/Type\s*\/XRef/',$content)) return true;
+			if(strpos(substr($content, -512), '/Prev')!==false) return true;
 			return false;
 		}
 

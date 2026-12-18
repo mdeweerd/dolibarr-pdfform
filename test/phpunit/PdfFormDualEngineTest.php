@@ -21,6 +21,8 @@
  * \brief   Pure tests of the dual-engine comparison (FR-4).
  */
 require_once dirname(__DIR__, 2).'/class/pdfformdual.class.php';
+require_once dirname(__DIR__, 2).'/class/pdfformfiller.class.php';
+require_once dirname(__DIR__, 2).'/includes/fpdm/fpdm.php';
 
 final class PdfFormDualEngineTest extends PHPUnit\Framework\TestCase
 {
@@ -78,5 +80,22 @@ final class PdfFormDualEngineTest extends PHPUnit\Framework\TestCase
 		$this->assertStringContainsString('built-in engine wrote "1"', $text);
 		$this->assertStringContainsString('FPDM wrote "2"', $text);
 		$this->assertStringContainsString('Instruction:', $text);
+	}
+
+	public function testFpdmAcceptsAnIncrementalPdfAfterNormalization(): void
+	{
+		$original = file_get_contents(__DIR__.'/../fixtures/pdfform_all_tags.pdf');
+		$incremental = (new PdfFormFiller())->fill($original, array('__THIRDPARTY_NAME__' => 'test'));
+		$this->assertStringContainsString('/Prev', substr($incremental, -512));
+
+		$tmp = tempnam(sys_get_temp_dir(), 'pdfform-');
+		$this->assertNotFalse($tmp);
+		file_put_contents($tmp, $incremental);
+		try {
+			$fpdm = new FPDM($tmp);
+			$this->assertArrayHasKey('__THIRDPARTY_NAME__', $fpdm->ListFields());
+		} finally {
+			unlink($tmp);
+		}
 	}
 }

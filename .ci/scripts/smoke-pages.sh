@@ -47,6 +47,7 @@ done
 preout=$(php "$(dirname "$0")/smoke-precheck.php" 2>&1 || true)
 echo "${preout}"
 socid=$(echo "${preout}" | sed -n 's/.*socid = \([0-9][0-9]*\).*/\1/p' | head -1)
+entity=$(echo "${preout}" | sed -n 's/.*entity = \([0-9][0-9]*\).*/\1/p' | head -1)
 
 # Core pages first, then the pages of the module; the module pages are
 # read as user 1, who holds the module rights after
@@ -111,24 +112,101 @@ for page in "${pages[@]}"; do
 	fi
 done
 
-# Upload smoke: POST the committed reference PDF through the upload
-# form. The GET loop above only proves the form renders; the POST proves
-# the whole upload path (validation, storage, DB row, field listing).
+# Upload smoke: POST an incremental PDF built from the committed reference
+# fixture through the upload form. The GET loop above only proves the form
+# renders; the POST proves the whole upload path (validation, storage, DB row,
+# field listing).
 repo="$(cd "$(dirname "$0")/../.." && pwd)"
 upload="/custom/pdfform/upload.php"
 cookiejar="${tmp}/cookies.txt"
 curl -sS -c "${cookiejar}" -o "${tmp}/upload-form.html" "http://127.0.0.1:${port}${upload}"
 token=$(sed -n 's/.*name="token" value="\([^"]*\)".*/\1/p' "${tmp}/upload-form.html" | head -1)
+
+# All functional POSTs below use this authenticated session and token. The
+# helper also isolates the server-log lines produced by each request, so a
+# PHP error cannot hide behind a 200 response or a previous request.
+post() {
+	local body="$1"
+	shift
+	log_offset=$(wc -c < "${log}")
+	code=$(curl -sSL -b "${cookiejar}" -c "${cookiejar}" \
+		-o "${body}" -w '%{http_code}' -F "token=${token}" "$@")
+}
+
+check_response() {
+	local label="$1"
+	local body="$2"
+	local response_code="$3"
+	shift 3
+
+	if [ "${response_code}" != "200" ]; then
+		echo "ERROR: ${label} answered ${response_code}"
+		failed=1
+		return
+	fi
+	if grep -qiE '(Fatal error|Parse error|Uncaught [A-Za-z]*(Error|Exception)|FPDF-Merge Error)' "${body}"; then
+		echo "ERROR: ${label} holds a PHP/FPDM error"
+		failed=1
+		return
+	fi
+	if grep -qiE '(PHP Fatal error|PHP Parse error|Uncaught [A-Za-z]*(Error|Exception))' <(tail -c "+$((log_offset + 1))" "${log}"); then
+		echo "ERROR: ${label} produced a PHP error in the server log"
+		failed=1
+		return
+	fi
+	local marker
+	for marker in "$@"; do
+		if ! grep -qF -- "${marker}" "${body}"; then
+			echo "ERROR: ${label} answers 200 without '${marker}'"
+			failed=1
+			return
+		fi
+	done
+	echo "  ${response_code}  ${label}"
+}
+
+# Upload an incremental update, not only the original fixture: generate.php
+# must pass this file through FPDM normalization before its merge.
+incremental="${tmp}/pdfform-incremental.pdf"
+# The PHP code is intentionally single-quoted so Bash does not expand $argv.
+# shellcheck disable=SC2016
+if ! php -r '
+	require_once $argv[1] . "/class/pdfformfiller.class.php";
+	$source = file_get_contents($argv[1] . "/test/fixtures/pdfform_all_tags.pdf");
+	$filled = (new PdfFormFiller())->fill($source, array("__THIRDPARTY_NAME__" => "Smoke"));
+	if (file_put_contents($argv[2], $filled) === false) {
+		exit(1);
+	}
+' "${repo}" "${incremental}"; then
+	echo "ERROR: could not build the incremental PDF for the upload POST"
+	failed=1
+fi
+if [ ! -s "${incremental}" ] || ! tail -c 512 "${incremental}" | grep -qF '/Prev'; then
+	echo "ERROR: the generated PDF has no /Prev in its last 512 bytes"
+	failed=1
+fi
+
 # -L: a successful upload redirects to the mapping page of the template
 code=$(curl -sSL -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-result.html" -w '%{http_code}' \
 	-F "token=${token}" -F "action=add" -F "ref=SMOKE-(PROV)" -F "label=Smoke upload" \
-	-F "pdftemplate=@${repo}/test/fixtures/pdfform_all_tags.pdf;type=application/pdf" \
+	-F "pdftemplate=@${incremental};type=application/pdf" \
 	"http://127.0.0.1:${port}${upload}")
+upload_ok=0
+template=''
 if [ "${code}" != "200" ] || ! grep -qF -- '__THIRDPARTY_NAME__' "${tmp}/upload-result.html"; then
-	echo "ERROR: the upload POST answered ${code} without the field list of the reference template"
+	echo "ERROR: the upload POST answered ${code} without the field list of the uploaded template"
 	failed=1
 else
-	echo "  ${code}  ${upload} (POST of the reference template: form fields listed)"
+	# The redirect target is the mapping page; its hidden template input is
+	# the id needed by every following functional POST.
+	template=$(sed -n 's/.*name="template" value="\([0-9][0-9]*\)".*/\1/p' "${tmp}/upload-result.html" | head -1)
+	if [ -z "${template}" ]; then
+		echo "ERROR: the upload POST did not return a template id in the mapping page"
+		failed=1
+	else
+		upload_ok=1
+		echo "  ${code}  ${upload} (POST of the incremental template: form fields listed, template ${template})"
+	fi
 fi
 
 # NFR-1 failing cases: a non-PDF and an oversized upload are both
@@ -156,6 +234,117 @@ if [ "${code}" != "200" ] || ! grep -qE 'maximum allowed size|while uploading' "
 	failed=1
 else
 	echo "  ${code}  ${upload} (oversized upload refused with a message)"
+fi
+
+# Functional POST coverage: the GET loop above cannot execute any of these
+# actions. Keep the generate request before the dual-engine AJAX switches so
+# the comparison engine stays enabled while the incremental PDF is merged.
+index="/custom/pdfform/index.php"
+mapping="/custom/pdfform/mapping.php"
+generate="/custom/pdfform/generate.php"
+setup="/custom/pdfform/admin/setup.php"
+
+# Read the document categories without reusing the authenticated session:
+# this GET must not rotate the token used by the POSTs below. The first real
+# category is used when one exists; zero is the explicit no-class choice.
+category_body="${tmp}/index-categories.html"
+category_code=$(curl -sS -o "${category_body}" -w '%{http_code}' \
+	"http://127.0.0.1:${port}${index}")
+if [ "${category_code}" != "200" ]; then
+	echo "ERROR: ${index} could not list categories (HTTP ${category_code})"
+	failed=1
+fi
+fk_categorie=$(sed -n '/<select name="fk_categorie">/,/<\/select>/p' "${category_body}" |
+	grep -o 'value="[1-9][0-9]*"' | head -1 | cut -d '"' -f 2)
+fk_categorie="${fk_categorie:-0}"
+
+if [ "${upload_ok}" != "1" ]; then
+	echo "ERROR: functional POSTs requiring a template were skipped because the upload failed"
+	failed=1
+else
+	post "${tmp}/post-index-category.html" \
+		-F "action=set_categorie" -F "rowid=${template}" -F "fk_categorie=${fk_categorie}" \
+		"http://127.0.0.1:${port}${index}"
+	check_response 'index.php action=set_categorie' "${tmp}/post-index-category.html" "${code}" \
+		'Document class saved.'
+
+	post "${tmp}/post-mapping-save.html" \
+		-F "action=save" -F "template=${template}" \
+		-F "fieldname[0]=__THIRDPARTY_NAME__" \
+		-F "mapping_tag[0]=__THIRDPARTY_NAME__" \
+		-F "free_value[0]=" \
+		"http://127.0.0.1:${port}${mapping}"
+	check_response 'mapping.php action=save' "${tmp}/post-mapping-save.html" "${code}" \
+		'Mapping saved.'
+
+	# The CI instance does not enable the AI module; this is the expected
+	# disabled-module response, not a skipped AI request.
+	post "${tmp}/post-mapping-ai.html" \
+		-F "action=ai_propose" -F "template=${template}" \
+		"http://127.0.0.1:${port}${mapping}"
+	check_response 'mapping.php action=ai_propose' "${tmp}/post-mapping-ai.html" "${code}" \
+		'AI module is not enabled'
+
+	post "${tmp}/post-mapping-extract.html" \
+		-F "action=extract" -F "template=${template}" \
+		-F "filledpdf=@${repo}/test/fixtures/pdfform_all_tags.pdf;type=application/pdf" \
+		"http://127.0.0.1:${port}${mapping}"
+	check_response 'mapping.php action=extract' "${tmp}/post-mapping-extract.html" "${code}" \
+		'Values extracted'
+
+	if [ -z "${socid}" ]; then
+		echo "ERROR: generate.php POSTs require the precheck thirdparty socid"
+		failed=1
+	else
+		post "${tmp}/post-generate-select.html" \
+			-F "action=select" -F "socid=${socid}" -F "template=${template}" \
+			"http://127.0.0.1:${port}${generate}"
+		check_response 'generate.php action=select' "${tmp}/post-generate-select.html" "${code}" \
+			'pdfform_generate' '__THIRDPARTY_NAME__'
+
+		post "${tmp}/post-generate.html" \
+			-F "action=generate" -F "socid=${socid}" -F "template=${template}" \
+			"http://127.0.0.1:${port}${generate}"
+		check_response 'generate.php action=generate' "${tmp}/post-generate.html" "${code}" \
+			'Document generated' 'document.php'
+		# A generated download alone is not enough: FPDM catches its merge
+		# exception and the page can still answer 200. Fail on that path too.
+		if grep -qE 'FPDM engine failed|Incremental updates are not supported|FPDM output unreadable' \
+			"${tmp}/post-generate.html" "${log}"; then
+			echo "ERROR: generate.php exercised a FPDM failure on the incremental PDF"
+			failed=1
+		fi
+	fi
+fi
+
+# Setup uses a redirect after a successful constant update. Follow it and
+# verify the actual input value, then restore the CI default immediately.
+post "${tmp}/post-setup-6.html" \
+	-F "action=set_PDFFORM_MAX_UPLOAD_SIZE" -F "PDFFORM_MAX_UPLOAD_SIZE=6" \
+	"http://127.0.0.1:${port}${setup}"
+check_response 'admin/setup.php set_PDFFORM_MAX_UPLOAD_SIZE=6' "${tmp}/post-setup-6.html" "${code}" \
+	'name="PDFFORM_MAX_UPLOAD_SIZE" value="6"'
+post "${tmp}/post-setup-5.html" \
+	-F "action=set_PDFFORM_MAX_UPLOAD_SIZE" -F "PDFFORM_MAX_UPLOAD_SIZE=5" \
+	"http://127.0.0.1:${port}${setup}"
+check_response 'admin/setup.php restore_PDFFORM_MAX_UPLOAD_SIZE=5' "${tmp}/post-setup-5.html" "${code}" \
+	'name="PDFFORM_MAX_UPLOAD_SIZE" value="5"'
+
+# constantonoff.php is an AJAX endpoint and answers no feature marker; its
+# contract here is HTTP 200 plus the same PHP-error gate as the other POSTs.
+# These calls deliberately come after generate.php action=generate.
+if [ -z "${entity}" ]; then
+	echo "ERROR: constantonoff.php POSTs require the precheck entity"
+	failed=1
+else
+	post "${tmp}/post-constant-set.html" \
+		-F "action=set" -F "name=PDFFORM_DUAL_ENGINE" -F "entity=${entity}" -F "value=1" \
+		"http://127.0.0.1:${port}/core/ajax/constantonoff.php"
+	check_response 'core/ajax/constantonoff.php action=set' "${tmp}/post-constant-set.html" "${code}"
+	post "${tmp}/post-constant-del.html" \
+		-F "action=del" -F "name=PDFFORM_DUAL_ENGINE" -F "entity=${entity}" \
+		"http://127.0.0.1:${port}/core/ajax/constantonoff.php"
+	check_response 'core/ajax/constantonoff.php action=del' "${tmp}/post-constant-del.html" "${code}"
 fi
 
 # Phase 4: the thirdparty card hook adds the generate button on the card
