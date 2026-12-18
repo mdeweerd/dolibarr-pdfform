@@ -63,6 +63,7 @@ return [
 		'.ci/dolibarr-runtime.php',
 		'index.php',
 		'upload.php',
+		'generate.php',
 	],
 
 	'directory_list' => [

@@ -100,7 +100,9 @@ class mod_pdfform_simple extends CommonNumRefGenerator
 		// functions2.lib.php is not loaded by default either
 		require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
 
-		$mask = getDolGlobalString('PDFFORM_TEMPLATE_MASK');
+		// Default when the const is not in llx_const yet (module activated
+		// before the const existed): the mask of the descriptor.
+		$mask = getDolGlobalString('PDFFORM_TEMPLATE_MASK', 'PF{yy}-{0000}');
 		if (!$mask) {
 			$this->error = 'NotConfigured';
 			return 0;

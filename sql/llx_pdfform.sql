@@ -24,11 +24,17 @@ CREATE TABLE IF NOT EXISTS llx_pdfform_template (
 	label varchar(255) NOT NULL,
 	filename varchar(255),
 	active tinyint DEFAULT 1,
+	fk_categorie integer DEFAULT NULL,
 	note text,
 	fk_user_author integer,
 	datec datetime,
 	tms timestamp NULL DEFAULT NULL
 ) ENGINE=innodb;
+
+-- Existing installs (activated before fk_categorie existed): MariaDB
+-- accepts ADD COLUMN IF NOT EXISTS; on engines without it the statement
+-- fails silently, as every _load_tables failure does.
+ALTER TABLE llx_pdfform_template ADD COLUMN IF NOT EXISTS fk_categorie integer DEFAULT NULL;
 
 CREATE TABLE IF NOT EXISTS llx_pdfform_fieldmap (
 	rowid integer AUTO_INCREMENT PRIMARY KEY,

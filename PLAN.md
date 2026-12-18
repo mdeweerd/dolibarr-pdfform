@@ -80,8 +80,16 @@ exposed, no upload path yet.
   parameters. The page smoke covers upload.php. The ref is proposed from
   the numbering model mod_pdfform_simple (mask PDFFORM_TEMPLATE_MASK,
   default 'PF{yy}-{0000}') with the counter shown as '(PROV)'; the number
-  is taken when the template is uploaded. Left in this phase:
-  mapping CRUD, generation, FPDM vendoring.
+  is taken when the template is uploaded. The list also carries the
+  document class of each template (fk_categorie: view, set, clear from
+  index.php) and the status column is headed 'Active'. generate.php
+  (FR-3 first version) lets the user pick a template and a thirdparty,
+  edit the free values, and fills with the built-in engine; the filled
+  copy is stored under documents/pdfform/output, offered for download
+  and attached to the thirdparty's Documents tab. The thirdparty card
+  gains a 'Generate a filled PDF' button through the thirdpartycard
+  hook (core/class/actions_pdfform.class.php). Left in this phase:
+  mapping CRUD, FPDM vendoring, dual-engine comparison.
 - Tests: upload validation (NFR-1 failing cases: non-PDF, oversized),
   entity isolation (NFR-2), activation replay disable/enable (FR-7).
 

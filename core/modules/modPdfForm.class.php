@@ -70,9 +70,9 @@ class modPdfForm extends DolibarrModules
 		// Picto: core picto, no image shipped with the module
 		$this->picto = 'generic';
 
-		// Hooks used by the module (contexts). None at phase 0; each
-		// added context lands here WITH the code that uses it.
-		$this->module_parts = ['hooks' => []];
+		// Hooks used by the module (contexts). Each added context lands
+		// here WITH the code that uses it (core/class/actions_pdfform.class.php).
+		$this->module_parts = ['hooks' => ['thirdpartycard']];
 
 		// Data directories to create when module is enabled.
 		$this->dirs = ["/pdfform/templates", "/pdfform/output"];
