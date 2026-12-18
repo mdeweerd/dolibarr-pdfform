@@ -512,7 +512,7 @@ class PdfFormParser
 		if ($name !== null) {
 			$type = $this->fieldType($dict, $num);
 			$value = $this->readFieldValue($dict);
-			$this->fields[] = array('name' => $name, 'type' => $type, 'value' => $value, 'object' => $num);
+			$this->fields[] = array('name' => $name, 'type' => $type, 'value' => $value, 'object' => $num, 'onstate' => $this->readButtonOnState($dict));
 		}
 		$kids = $this->findReferenceArray($dict, '/Kids');
 		foreach ($kids as $kid) {
@@ -538,6 +538,35 @@ class PdfFormParser
 	/**
 	 * The /FT type of a field, walking the /Parent chain when the
 	 * field itself does not carry it.
+	 *
+	/**
+	 * The "on" state name of a button field (/AP /N dictionary, first key
+	 * that is not /Off), empty for non-button fields.
+	 *
+	 * @param  string $dict The field dictionary
+	 * @return string
+	 */
+	private function readButtonOnState($dict)
+	{
+		if (!preg_match('/\/AP\s*<<(.+)/s', $dict, $ap)) {
+			return '';
+		}
+		if (!preg_match('/\/N\s*<<(.*)/s', $ap[1], $n)) {
+			return '';
+		}
+		if (preg_match_all('/\/([A-Za-z0-9_.-]+)/', $n[1], $m)) {
+			foreach ($m[1] as $key) {
+				if (strcasecmp($key, 'Off') !== 0) {
+					return $key;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * The field type (/FT), followed through /Parent when the widget does
+	 * not carry it itself.
 	 *
 	 * @param string $dict Dictionary of the field
 	 * @param int $num Object number of the field
@@ -597,7 +626,8 @@ class PdfFormParser
 				if ($raw[1] === 'null') {
 					return '';
 				}
-				return $raw[1];
+				// A name value (/Yes, /Off): return the name without the slash
+				return ($raw[1][0] === '/') ? substr($raw[1], 1) : $raw[1];
 			}
 			return '';
 		}

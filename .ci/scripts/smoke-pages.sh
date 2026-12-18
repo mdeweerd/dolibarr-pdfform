@@ -119,7 +119,8 @@ upload="/custom/pdfform/upload.php"
 cookiejar="${tmp}/cookies.txt"
 curl -sS -c "${cookiejar}" -o "${tmp}/upload-form.html" "http://127.0.0.1:${port}${upload}"
 token=$(sed -n 's/.*name="token" value="\([^"]*\)".*/\1/p' "${tmp}/upload-form.html" | head -1)
-code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-result.html" -w '%{http_code}' \
+# -L: a successful upload redirects to the mapping page of the template
+code=$(curl -sSL -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-result.html" -w '%{http_code}' \
 	-F "token=${token}" -F "action=add" -F "ref=SMOKE-(PROV)" -F "label=Smoke upload" \
 	-F "pdftemplate=@${repo}/test/fixtures/pdfform_all_tags.pdf;type=application/pdf" \
 	"http://127.0.0.1:${port}${upload}")

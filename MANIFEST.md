@@ -23,6 +23,7 @@ deletion or move (enforced by the harness:
 | `.ci/scripts/smoke-pages.sh` | serves the instance, opens the pages, asserts markers. |
 | `.ci/scripts/smoke-precheck.php` | prints the module state the page smoke gates on. |
 | `.ci/scripts/smoke-router.php` | router of the built-in smoke server. |
+| `.ci/stubs/fpdm.php` | Phan stub of the vendored FPDM library (never loaded at runtime). |
 | `.github/ISSUE_TEMPLATE/bug_report.yml` | issue form carrying the reporting contract. |
 | `.github/ISSUE_TEMPLATE/config.yml` | keeps blank issues open. |
 | `.github/ISSUE_TEMPLATE/feature_request.yml` | feature request form. |
@@ -52,6 +53,7 @@ deletion or move (enforced by the harness:
 | `class/pdfformparser.class.php` | built-in AcroForm reader: classic xref chain, /Fields walk, string decoding (FR-1, FR-4). |
 | `class/pdfformfiller.class.php` | built-in AcroForm writer: incremental update with /NeedAppearances (FR-2, FR-4). |
 | `class/pdfformdual.class.php` | dual-engine comparison and notification formatting (FR-4). |
+| `class/pdfformcondition.class.php` | BTN condition evaluation (==, !=, >=, true, ...) on the resolved source value. |
 | `includes/fpdm/LICENSE` | MIT license of the vendored FPDM library. |
 | `includes/fpdm/README.md` | upstream README of the vendored FPDM library. |
 | `includes/fpdm/composer.json` | upstream composer manifest of the vendored FPDM library. |
@@ -66,6 +68,8 @@ deletion or move (enforced by the harness:
 | `test/phpunit/PdfFormParserTest.php` | tests of the AcroForm reader against the reference template (FR-8) and its scope refusals. |
 | `test/phpunit/PdfFormFillTest.php` | fill-then-read-back tests of the AcroForm writer on the reference template (FR-8). |
 | `test/phpunit/PdfFormDualEngineTest.php` | tests of the dual-engine comparison and notification (FR-4). |
+| `test/phpunit/PdfFormConditionTest.php` | tests of the BTN condition evaluation. |
+| `test/phpunit/PdfFormButtonFillTest.php` | checkbox (/Btn) fill on a synthetic PDF: /V and /AS on-state, read back. |
 | `tools/pdfform_check/harness.py` | structural harness: manifest coverage, project checks. |
 | `tools/pdfform_check/gen_tag_dictionary.py` | regenerates the tag dictionary from the Dolibarr sources (FR-8). |
 | `tools/pdfform_check/gen_test_pdf.py` | regenerates the all-tags reference PDF from the dictionary (FR-8). |

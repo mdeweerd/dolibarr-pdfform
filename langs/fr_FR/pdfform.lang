@@ -88,3 +88,5 @@ PdfFormDualDisagreement = Désaccord entre les deux moteurs de remplissage
 PdfFormExtractFromFilled = Préremplir depuis un PDF déjà rempli :
 PdfFormExtract = Extraire les valeurs
 PdfFormExtracted = Valeurs extraites du PDF rempli (préremplissage du formulaire, rien d'enregistré).
+PdfFormConditionHelp = Condition de cochage (ex : ==5, !=5, >=2, vrai)
+PdfFormBtnCondition = Case cochée si la condition

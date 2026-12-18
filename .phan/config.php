@@ -25,8 +25,13 @@
  * first workflow run: only NEW findings fail the job.
  */
 
+// The Dolibarr core checkout the module is analysed against: dolibarr/
+// inside the repository by default (the CI layout), or a sibling checkout
+// through DOLIBARR_DIR (e.g. DOLIBARR_DIR=../dolibarr).
+$dolibarrDir = getenv('DOLIBARR_DIR') ?: __DIR__.'/../dolibarr';
+
 if (!defined('DOL_DOCUMENT_ROOT')) {
-	define('DOL_DOCUMENT_ROOT', __DIR__.'/../dolibarr/htdocs');
+	define('DOL_DOCUMENT_ROOT', $dolibarrDir.'/htdocs');
 }
 
 return [
@@ -61,6 +66,9 @@ return [
 	// generated baseline (load AND save) keys them the same way.
 	'file_list' => [
 		'.ci/dolibarr-runtime.php',
+		// Stub of the vendored FPDM library: declares its symbols without
+		// parsing the vendored sources (same policy as the core stubs).
+		'.ci/stubs/fpdm.php',
 		'index.php',
 		'upload.php',
 		'generate.php',
@@ -69,13 +77,10 @@ return [
 
 	'directory_list' => [
 		// Parsed for context, excluded from analysis below.
-		'dolibarr/htdocs/core',
-		'dolibarr/htdocs/societe/class',
-		'dolibarr/htdocs/user/class',
-		'dolibarr/htdocs/ai/class',
-		// Vendored FPDM library: parsed for symbols, never analysed (same
-		// policy as the vendored libs of the core).
-		'includes/fpdm',
+		$dolibarrDir.'/htdocs/core',
+		$dolibarrDir.'/htdocs/societe/class',
+		$dolibarrDir.'/htdocs/user/class',
+		$dolibarrDir.'/htdocs/ai/class',
 		// Analysed.
 		'admin',
 		'class',
@@ -83,7 +88,7 @@ return [
 	],
 
 	'exclude_analysis_directory_list' => [
-		'dolibarr',
+		$dolibarrDir,
 		'.ci',
 		'test',
 		'includes',

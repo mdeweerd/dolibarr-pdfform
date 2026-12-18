@@ -27,6 +27,7 @@ require_once __DIR__.'/core/bootstrap.php';
 require_once __DIR__.'/class/pdfformparser.class.php';
 require_once __DIR__.'/class/pdfformfiller.class.php';
 require_once __DIR__.'/class/pdfformdual.class.php';
+require_once __DIR__.'/class/pdfformcondition.class.php';
 // files.lib.php is NOT loaded by the Dolibarr entry script: the pages
 // that use the file helpers must require it themselves.
 require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
@@ -107,7 +108,15 @@ if ($action === 'generate') {
 							continue;
 						}
 						$fname = $field['name'];
-						if (isset($map[$fname]) && $map[$fname]->mapping_type === 'tag' && !empty($map[$fname]->tag)) {
+						if (isset($map[$fname]) && $map[$fname]->mapping_type === 'btn') {
+							// Checkbox: checked when the condition holds on the resolved source tag
+							$src = '';
+							if (!empty($map[$fname]->tag) && isset($substitutionarray[(string) $map[$fname]->tag])) {
+								$src = (string) $substitutionarray[(string) $map[$fname]->tag];
+							}
+							$cond = ($map[$fname]->free_value !== null) ? (string) $map[$fname]->free_value : '';
+							$values[$fname] = PdfFormCondition::evaluate($cond, $src) ? '1' : '0';
+						} elseif (isset($map[$fname]) && $map[$fname]->mapping_type === 'tag' && !empty($map[$fname]->tag)) {
 							$tag = (string) $map[$fname]->tag;
 							$values[$fname] = isset($substitutionarray[$tag]) ? (string) $substitutionarray[$tag] : '';
 						} else {
@@ -135,8 +144,21 @@ if ($action === 'generate') {
 							$fpdm = new FPDM($srcfile);
 							$fpdm->halt_mode = false;
 							$fpdm->Merge();
+							$fbyname = array();
+							foreach ($fields as $ff) {
+								if (is_array($ff) && isset($ff['name']) && is_string($ff['name'])) {
+									$fbyname[$ff['name']] = $ff;
+								}
+							}
 							foreach ($values as $fname => $fvalue) {
-								$fpdm->set_field_value('text', (string) $fname, (string) $fvalue);
+								$ftype = (isset($fbyname[(string) $fname]['type'])) ? (string) $fbyname[(string) $fname]['type'] : '';
+								if ($ftype === 'Btn') {
+									$fpdm->useCheckboxParser = true;
+									$onstate = (isset($fbyname[(string) $fname]['onstate']) && $fbyname[(string) $fname]['onstate'] !== '') ? (string) $fbyname[(string) $fname]['onstate'] : 'Yes';
+									$fpdm->set_field_checkbox((string) $fname, ((string) $fvalue === '1') ? $onstate : 'Off');
+								} else {
+									$fpdm->set_field_value('text', (string) $fname, (string) $fvalue);
+								}
 							}
 							$fpdmout = $fpdm->Output('S');
 							$pfpdm = new PdfFormParser(is_string($fpdmout) ? $fpdmout : '');
@@ -267,6 +289,8 @@ if ($tplid > 0) {
 			print '<td>';
 			if ($objmap->mapping_type === 'tag') {
 				print $langs->trans('PdfFormResolvedFromThirdparty');
+			} elseif ($objmap->mapping_type === 'btn') {
+				print $langs->trans('PdfFormBtnCondition').' '.dol_escape_htmltag((string) $objmap->tag).' : '.dol_escape_htmltag((string) $objmap->free_value);
 			} else {
 				print '<input type="text" name="free_'.dol_escape_htmltag($objmap->fieldname).'" size="40" value="'.dol_escape_htmltag((string) $objmap->free_value).'">';
 			}

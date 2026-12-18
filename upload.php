@@ -61,8 +61,6 @@ $proposedref = (string) preg_replace('/\{mm\}/i', date('m'), $proposedref);
 $proposedref = (string) preg_replace('/\{dd\}/i', date('d'), $proposedref);
 $proposedref = (string) preg_replace('/\{0+\}/', '(PROV)', $proposedref);
 
-$uploadedfields = null;
-
 /*
  * Actions
  */
@@ -148,7 +146,9 @@ if ($action === 'add' && !empty($_FILES['pdftemplate']) && is_array($_FILES['pdf
 						}
 					}
 					setEventMessages($langs->trans('PdfFormUploadSuccess', $ref), null, 'mesgs');
-					$uploadedfields = $fields;
+					// Straight to the mapping page of the template (FR-2)
+					header('Location: '.dol_buildpath('/pdfform/mapping.php', 1).'?template='.$fk_template.'&mainmenu=tools&leftmenu=pdfform');
+					exit;
 				}
 			}
 		}
@@ -185,23 +185,6 @@ print '<div class="center">';
 print '<input type="submit" class="button" value="'.$langs->trans('PdfFormUploadAdd').'">';
 print '</div>';
 print '</form>';
-
-// The form fields of the uploaded template (FR-1 field listing)
-if (is_array($uploadedfields)) {
-	print '<br>';
-	print load_fiche_titre($langs->trans('PdfFormUploadFields'), '', 'generic');
-	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre">';
-	print '<td>'.$langs->trans('Name').'</td>';
-	print '<td>'.$langs->trans('Type').'</td>';
-	print '</tr>';
-	foreach ($uploadedfields as $field) {
-		if (is_array($field) && isset($field['name'], $field['type'])) {
-			print '<tr class="oddeven"><td>'.dol_escape_htmltag((string) $field['name']).'</td><td>'.dol_escape_htmltag((string) $field['type']).'</td></tr>';
-		}
-	}
-	print '</table>';
-}
 
 llxFooter();
 

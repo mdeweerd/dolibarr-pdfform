@@ -87,12 +87,19 @@ class PdfFormFiller
 		$updates = array();
 		foreach ($values as $name => $value) {
 			$field = $byName[$name];
-			if ($field['type'] !== 'Tx') {
-				throw new RuntimeException('pdfform: field '.$name.' is not a text field (FR-2 scope v1)');
-			}
 			$body = $parser->getObjectBody($field['object']);
 			if ($body === null) {
 				throw new RuntimeException('pdfform: the object of field '.$name.' is missing from the xref');
+			}
+			if ($field['type'] === 'Btn') {
+				// Checkbox/radio: /V and /AS get the on-state name or /Off
+				$on = !in_array($value, array('0', 0, false, 'false', 'off', ''), true);
+				$state = $on ? (isset($field['onstate']) && $field['onstate'] !== '' ? (string) $field['onstate'] : 'Yes') : 'Off';
+				$updates[$field['object']] = $this->setButtonState((string) $body, $state);
+				continue;
+			}
+			if ($field['type'] !== 'Tx') {
+				throw new RuntimeException('pdfform: field '.$name.' is not a text field (FR-2 scope v1)');
 			}
 			$updates[$field['object']] = $this->setFieldValue((string) $body, (string) $value);
 		}
@@ -103,6 +110,27 @@ class PdfFormFiller
 		$updates[$acroFormObject] = $this->forceNeedAppearances((string) $acroBody);
 
 		return $this->appendUpdate($pdfBytes, $parser, $updates);
+	}
+
+	/**
+	 * Set /V and /AS of a button field to a state name (/Yes, /Off, ...)
+	 *
+	 * @param  string $body  Raw object body of the field
+	 * @param  string $state The state name, without the slash
+	 * @return string The updated raw object body
+	 */
+	private function setButtonState($body, $state)
+	{
+		$state = (string) preg_replace('/[^A-Za-z0-9_.-]/', '', $state);
+		$out = (string) preg_replace('/\/V\s+(\([^)]*\)|<[0-9A-Fa-f\s]*>|\/[A-Za-z0-9_.-]+)/', '/V /'.$state, $body, 1, $countv);
+		if ($countv === 0) {
+			$out = (string) preg_replace('/>>\s*$/', '/V /'.$state.' >>', $out, 1);
+		}
+		$out = (string) preg_replace('/\/AS\s+\/[A-Za-z0-9_.-]+/', '/AS /'.$state, $out, 1, $countas);
+		if ($countas === 0) {
+			$out = (string) preg_replace('/>>\s*$/', '/AS /'.$state.' >>', $out, 1);
+		}
+		return $out;
 	}
 
 	/**

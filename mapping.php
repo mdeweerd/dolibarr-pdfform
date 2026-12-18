@@ -85,12 +85,20 @@ if ($action === 'save' && $user->hasRight('pdfform', 'write') && $tplobj && is_a
 	if (!is_array($postednames)) {
 		$postednames = array();
 	}
+	$fieldtypes = array();
+	foreach ($fields as $f) {
+		if (is_array($f) && isset($f['name']) && is_string($f['name'])) {
+			$fieldtypes[$f['name']] = isset($f['type']) ? (string) $f['type'] : '';
+		}
+	}
 	$position = 0;
 	foreach ($postednames as $i => $fname) {
 		$fname = (string) $fname;
 		$tag = isset($postedtags[$i]) ? (string) $postedtags[$i] : '';
 		$free = isset($postedfrees[$i]) ? (string) $postedfrees[$i] : '';
-		$mapping_type = ($tag !== '') ? 'tag' : 'free';
+		// A button (/Btn) field maps to a source tag + a condition in the value
+		$ftype = isset($fieldtypes[$fname]) ? $fieldtypes[$fname] : '';
+		$mapping_type = ($ftype === 'Btn') ? 'btn' : (($tag !== '') ? 'tag' : 'free');
 		// Upsert the mapping row of the field
 		$sql = "SELECT rowid FROM ".MAIN_DB_PREFIX."pdfform_fieldmap WHERE fk_template = ".(int) $tplobj->rowid." AND fieldname = '".$db->escape($fname)."'";
 		$resqlmap = $db->query($sql);
@@ -135,9 +143,19 @@ if ($action === 'ai_propose' && $user->hasRight('pdfform', 'write') && $tplobj &
 		$ai = new Ai($db);
 		$response = $ai->generateContent($prompt);
 		if (is_array($response) && !empty($response['error'])) {
+			// The full request is journaled so a failure can be analyzed
+			dol_syslog('pdfform ai_propose failed: '.(string) $response['message'].' | prompt was: '.$prompt, LOG_WARNING);
 			setEventMessages($langs->trans('PdfFormAiError', (string) $response['message']), null, 'errors');
 		} elseif (is_string($response)) {
-			$decoded = json_decode($response, true);
+			// The AI answers markdown-fenced JSON: strip the fences, take the first {...} block
+			$clean = trim($response);
+			$clean = (string) preg_replace('/^```[a-z]*\s*/i', '', $clean);
+			$clean = (string) preg_replace('/\s*```$/', '', $clean);
+			$json = $clean;
+			if (preg_match('/\{.*\}/s', $clean, $m)) {
+				$json = $m[0];
+			}
+			$decoded = json_decode($json, true);
 			if (is_array($decoded)) {
 				$proposal = array();
 				foreach ($decoded as $fname => $tag) {
@@ -147,6 +165,7 @@ if ($action === 'ai_propose' && $user->hasRight('pdfform', 'write') && $tplobj &
 				}
 				setEventMessages($langs->trans('PdfFormAiProposalNote'), null, 'mesgs');
 			} else {
+				dol_syslog('pdfform ai_propose unparsable answer, full reply: '.$response, LOG_WARNING);
 				setEventMessages($langs->trans('PdfFormAiError', 'unparsable answer'), null, 'errors');
 			}
 		} else {
@@ -240,6 +259,16 @@ if ($tplobj && is_array($fields)) {
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="template" value="'.(int) $tplobj->rowid.'">';
 
+	// The action buttons, above and below the field list
+	$buttons = '';
+	if ($canwrite) {
+		$buttons = '<div class="center">'
+			.'<button type="submit" class="button" name="action" value="save">'.$langs->trans('PdfFormSaveMapping').'</button>'
+			.' <button type="submit" class="button" name="action" value="ai_propose">'.$langs->trans('PdfFormAiPropose').'</button>'
+			.'</div>';
+	}
+	print $buttons;
+
 	print '<table class="noborder centpercent">';
 	print '<tr class="liste_titre">';
 	print '<td>'.$langs->trans('Name').'</td>';
@@ -288,18 +317,14 @@ if ($tplobj && is_array($fields)) {
 			print '</optgroup>';
 		}
 		print '</select></td>';
-		print '<td><input type="text" name="free_value['.$i.']" size="32" value="'.dol_escape_htmltag($curfree).'"'.($canwrite ? '' : ' readonly').'></td>';
+		$isbtn = (isset($field['type']) && $field['type'] === 'Btn');
+		print '<td><input type="text" name="free_value['.$i.']" size="32" value="'.dol_escape_htmltag($curfree).'"'.($canwrite ? '' : ' readonly').($isbtn ? ' placeholder="'.dol_escape_htmltag($langs->trans('PdfFormConditionHelp')).'"' : '').'></td>';
 		print '</tr>';
 		$i++;
 	}
 	print '</table>';
 
-	if ($canwrite) {
-		print '<div class="center">';
-		print '<button type="submit" class="button" name="action" value="save">'.$langs->trans('PdfFormSaveMapping').'</button>';
-		print ' <button type="submit" class="button" name="action" value="ai_propose">'.$langs->trans('PdfFormAiPropose').'</button>';
-		print '</div>';
-	}
+	print $buttons;
 	print '</form>';
 } elseif ($tplobj) {
 	print '<p class="opacitymedium">'.$langs->trans('PdfFormUploadReadError').'</p>';

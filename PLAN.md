@@ -105,6 +105,12 @@ exposed, no upload path yet.
   a disagreement is shown as one copyable notification block and
   journaled to syslog with template ref, field, both values and the
   PHP/FPDM versions (NFR-5). Off: single-engine fill, no comparison.
+  Checkbox (/Btn) fields map to a source tag plus a condition (==, !=,
+  >=, true, ...) evaluated by PdfFormCondition on the resolved value;
+  the built-in filler sets /V and /AS to the on-state (parser exposes it),
+  FPDM uses its checkbox path. A successful upload redirects to the
+  mapping page of the template. The AI proposal parses fenced JSON and
+  journals the full prompt/reply to syslog on failure.
   FR-7 is proven on the CI instance by .ci/scripts/activation-replay.php
   (off/on cycle, data intact, rights re-granted). The page smoke also
   asserts the NFR-1 failing uploads (non-PDF, oversized) are refused
