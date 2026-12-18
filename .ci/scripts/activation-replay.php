@@ -43,6 +43,11 @@ if (!$htdocs || !file_exists($htdocs . '/master.inc.php') || !$module) {
 }
 
 require_once $htdocs . '/master.inc.php';
+require_once DOL_DOCUMENT_ROOT . '/user/class/user.class.php';
+
+// The CI user, the way activate-module.php loads it in CLI.
+$user = new User($db);
+$user->fetch(1);
 
 $classname = getenv('MODULE_CLASS');
 if (!$classname) {
