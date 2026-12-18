@@ -185,6 +185,7 @@ jobs:
           curl -fsSLo phpunit.phar https://phar.phpunit.de/phpunit-9.6.29.phar
           chmod +x phpunit.phar
           shopt -s nullglob
+          : > phpunit.log
           files=(test/phpunit/*Test.php)
           if [ ${#files[@]} -eq 0 ]; then
             echo "No PHPUnit test file yet (PLAN.md, Phase 1 adds the first ones); the page smoke below is the instance check of today."
@@ -192,19 +193,25 @@ jobs:
             failed=""; passed=0
             for file in "${files[@]}"; do
               name=$(basename "${file}")
-              echo "==== ${name}"
-              if php phpunit.phar --no-configuration --testdox "${file}"; then
+              echo "==== ${name}" | tee -a phpunit.log
+              if php phpunit.phar --no-configuration --testdox "${file}" 2>&1 | tee -a phpunit.log; then
                 passed=$((passed + 1))
               else
                 failed="${failed} ${name}"
               fi
             done
-            echo "${passed} test file(s) passed"
+            echo "${passed} test file(s) passed" | tee -a phpunit.log
             if [ -n "${failed}" ]; then
-              echo "Failed test files:${failed}"
+              echo "Failed test files:${failed}" | tee -a phpunit.log
               exit 1
             fi
           fi
+      - name: Surface the phpunit failure as annotations
+        if: failure()
+        run: |
+          set -uo pipefail
+          if [ ! -s phpunit.log ]; then exit 0; fi
+          tail -12 phpunit.log | cut -c1-400 | while IFS= read -r line; do printf '::error::%s\n' "${line}"; done
 
       # The pages of the module have to open: 200, no PHP error in the
       # body or the server log, and the marker of the feature on each
