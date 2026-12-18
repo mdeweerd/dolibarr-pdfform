@@ -105,6 +105,25 @@ for page in "${pages[@]}"; do
 	fi
 done
 
+# Upload smoke: POST the committed reference PDF through the upload
+# form. The GET loop above only proves the form renders; the POST proves
+# the whole upload path (validation, storage, DB row, field listing).
+repo="$(cd "$(dirname "$0")/../.." && pwd)"
+upload="/custom/pdfform/upload.php"
+cookiejar="${tmp}/cookies.txt"
+curl -sS -c "${cookiejar}" -o "${tmp}/upload-form.html" "http://127.0.0.1:${port}${upload}"
+token=$(sed -n 's/.*name="token" value="\([^"]*\)".*/\1/p' "${tmp}/upload-form.html" | head -1)
+code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-result.html" -w '%{http_code}' \
+	-F "token=${token}" -F "action=add" -F "ref=SMOKE-(PROV)" -F "label=Smoke upload" \
+	-F "pdftemplate=@${repo}/test/fixtures/pdfform_all_tags.pdf;type=application/pdf" \
+	"http://127.0.0.1:${port}${upload}")
+if [ "${code}" != "200" ] || ! grep -qF -- '__THIRDPARTY_NAME__' "${tmp}/upload-result.html"; then
+	echo "ERROR: the upload POST answered ${code} without the field list of the reference template"
+	failed=1
+else
+	echo "  ${code}  ${upload} (POST of the reference template: form fields listed)"
+fi
+
 if grep -qiE '(PHP Fatal error|PHP Parse error)' "${log}"; then
 	echo "ERROR: the server log holds a PHP error"
 	grep -iE -m5 '(PHP Fatal error|PHP Parse error)' "${log}" | cut -c1-300
