@@ -54,6 +54,7 @@ pages=(
 	"/index.php"
 	"/admin/modules.php"
 	"/custom/pdfform/index.php"
+	"/custom/pdfform/upload.php"
 	"/custom/pdfform/admin/setup.php"
 	"/custom/pdfform/admin/setup.php?tab=documentation"
 )
@@ -88,6 +89,7 @@ for page in "${pages[@]}"; do
 		case "${page}" in
 			*tab=documentation*) expect='pdfform-doc' ;;
 			*/pdfform/index.php) expect='pdfform-templates' ;;
+			*/pdfform/upload.php) expect='pdfform_upload' ;;
 			*/pdfform/admin/setup.php) expect='PDFFORM_MAX_UPLOAD_SIZE' ;;
 		esac
 		if [ -n "${expect}" ] && ! grep -qF -- "${expect}" "${body}"; then

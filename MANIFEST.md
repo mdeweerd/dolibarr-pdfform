@@ -39,6 +39,7 @@ deletion or move (enforced by the harness:
 | `core/modules/modPdfForm.class.php` | module descriptor. |
 | `docs/SPECIFICATION.md` | specification, single source of truth. |
 | `index.php` | module home page: the template list. |
+| `upload.php` | upload page of a PDF template (FR-1). |
 | `langs/en_US/pdfform.lang` | English translations. |
 | `langs/fr_FR/pdfform.lang` | French translations. |
 | `sql/llx_pdfform.sql` | module tables, idempotent statements (llx_ name played by DolibarrModules::_load_tables). |

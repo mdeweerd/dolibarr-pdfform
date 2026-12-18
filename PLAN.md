@@ -66,6 +66,19 @@ exposed, no upload path yet.
 - Upload page and field listing; mapping CRUD; generation for a
   thirdparty with FPDM; free-value prefill page; download and
   attachment to the thirdparty.
+
+  Done (FR-1 upload, first half): upload.php takes the multipart POST
+  (write right, CSRF token), validates the %PDF- magic header and the
+  PDFFORM_MAX_UPLOAD_SIZE cap (NFR-1), refuses a PDF without AcroForm
+  fields through the built-in parser, stores the file under
+  documents/pdfform/templates with a sanitized name, upserts the
+  llx_pdfform_template row (re-upload of the same ref replaces the file
+  and keeps the fieldmap of the surviving fields), and lists the form
+  fields. index.php carries the '+' button to it (write right only).
+  The documentation tab of admin/setup.php links to the module home
+  page with the idmenu read from llx_menu through the module's own menu
+  parameters. The page smoke covers upload.php. Left in this phase:
+  mapping CRUD, generation, FPDM vendoring.
 - Tests: upload validation (NFR-1 failing cases: non-PDF, oversized),
   entity isolation (NFR-2), activation replay disable/enable (FR-7).
 

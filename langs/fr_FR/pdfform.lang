@@ -1,17 +1,17 @@
 # PdfForm module - French
-Module109000Name = Remplissage de formulaires PDF
-Module109000Desc = Remplit des formulaires PDF AcroForm à partir des données société et tiers de Dolibarr
+Module109000Name = PDF remplissables (AcroForm)
+Module109000Desc = Remplit des PDF remplissables (AcroForm) à partir des données société et tiers de Dolibarr
 
 # PERMISSIONS
 ReadPdfFormTemplates = Lire les modèles de formulaires PDF
 ManagePdfFormTemplates = Gérer les modèles de formulaires PDF
 
 # MENU
-PdfFormHome = Remplissage de formulaires PDF
+PdfFormHome = PDF remplissables (AcroForm)
 
 # PAGE
 PdfFormNoTemplateYet = Aucun modèle de formulaire PDF téléversé pour le moment.
-PdfFormSetup = Configuration du module de remplissage de formulaires PDF
+PdfFormSetup = Configuration du module PDF remplissables (AcroForm)
 PdfFormMaxUploadSize = Taille maximum d'un modèle PDF téléversé (Mo)
 PdfFormDualEngine = Remplir avec les deux moteurs (FPDM et le parseur intégré) et comparer leurs résultats
 PdfFormSetupTab = Configuration
@@ -20,13 +20,13 @@ PdfFormDocumentationTab = Documentation
 # ONGLET DOCUMENTATION (FR-9)
 PdfFormDocWhat = Rôle du module
 PdfFormDocWhatText = PdfForm remplit un PDF AcroForm existant (PDF remplissable : Cerfa, DPA, attestations...) avec les données Dolibarr. La procédure tient en trois étapes :
-PdfFormDocStep1 = Téléverser le modèle PDF depuis le menu « Outils » > « Remplissage de formulaires PDF » : c'est la page d'accueil du module, qui liste les modèles de l'entité.
+PdfFormDocStep1 = Téléverser le modèle PDF depuis le menu « Outils » > « PDF remplissables (AcroForm) » : c'est la page d'accueil du module, qui liste les modèles de l'entité.
 PdfFormDocStep2 = Associer les champs du formulaire à des tags Dolibarr ou à des valeurs libres (section « Ajouter ou modifier l'association de tags d'un modèle » ci-dessous).
 PdfFormDocStep3 = Générer une copie remplie pour un tiers : le fichier rempli est proposé au téléchargement et joint aux documents du tiers.
 PdfFormDocRights = Droits
 PdfFormDocRightsText = Lecture (pdfform:read) : ouvrir les pages du module et générer des PDF remplis. Écriture (pdfform:write) : téléverser des modèles et ajouter ou modifier leur association de champs. Cette page de configuration est réservée aux administrateurs.
 PdfFormDocUpload = 1. Téléverser un modèle PDF
-PdfFormDocUploadText = Le téléversement se fait depuis la page d'accueil du module, atteinte par le menu « Outils » > « Remplissage de formulaires PDF ». Seuls les fichiers PDF sont acceptés (en-tête magique %PDF-) jusqu'à PDFFORM_MAX_UPLOAD_SIZE Mo, réglé dans l'onglet Configuration. Le fichier est stocké sous le répertoire documents de Dolibarr (documents/pdfform/templates), jamais dans htdocs, avec un nom nettoyé. Un nouveau téléversement avec la même référence remplace le fichier et conserve l'association des champs qui existent toujours. Un PDF sans champs AcroForm est refusé avec un message clair.
+PdfFormDocUploadText = Le téléversement se fait depuis la page d'accueil du module, atteinte par le menu « Outils » > « PDF remplissables (AcroForm) ». Seuls les fichiers PDF sont acceptés (en-tête magique %PDF-) jusqu'à PDFFORM_MAX_UPLOAD_SIZE Mo, réglé dans l'onglet Configuration. Le fichier est stocké sous le répertoire documents de Dolibarr (documents/pdfform/templates), jamais dans htdocs, avec un nom nettoyé. Un nouveau téléversement avec la même référence remplace le fichier et conserve l'association des champs qui existent toujours. Un PDF sans champs AcroForm est refusé avec un message clair.
 PdfFormDocMapping = 2. Ajouter ou modifier l'association de tags d'un modèle
 PdfFormDocMappingText = Sur la page d'association du modèle, chaque champ listé (nom, type, page) est associé à un tag de substitution Dolibarr du dictionnaire de tags, ou à une valeur libre. Un champ dont le nom est exactement un tag connu (par exemple __THIRDPARTY_NAME__) est proposé avec ce tag présélectionné ; toute autre association est explicite. L'association est mémorisée par modèle et survit à un cycle arrêt/marche du module. Un champ non associé reste vide dans le PDF rempli, jamais rempli d'un placeholder.
 PdfFormDocGenerate = 3. Générer un PDF rempli pour un tiers
@@ -37,3 +37,19 @@ PdfFormDocAiExtraction = Proposition de mapping par IA et extraction de valeurs
 PdfFormDocAiExtractionText = Sur la page d'association, le bouton de proposition IA envoie la liste des champs et le vocabulaire de tags au module IA de Dolibarr (qui doit être configuré) et préremplit l'association depuis sa réponse ; rien n'est enregistré avant votre validation, et l'association manuelle reste pleinement fonctionnelle quand le module IA est désactivé. Le téléversement d'un PDF déjà rempli lit ses valeurs AcroForm pour préremplir les valeurs libres.
 PdfFormDocStorage = Où sont stockés les fichiers
 PdfFormDocStorageText = Modèles : documents/pdfform/templates. Copies remplies : documents/pdfform/output. Rien n'est stocké dans htdocs et aucun fichier téléversé n'est exécuté.
+PdfFormDocHomeLink = Page d'accueil du module (liste des modèles de l'entité)
+PdfFormAddTemplate = Ajouter un modèle
+PdfFormAddTemplateHelp = Téléverser un nouveau PDF remplissable (AcroForm)
+PdfFormUploadTemplate = Téléverser un modèle PDF remplissable
+PdfFormUploadFile = Fichier PDF
+PdfFormUploadAdd = Téléverser
+PdfFormUploadFields = Champs du formulaire du modèle téléversé
+PdfFormUploadRefLabelRequired = La référence et le libellé sont obligatoires.
+PdfFormUploadError = Erreur lors du téléversement du fichier.
+PdfFormUploadTooBig = Le fichier dépasse la taille maximum autorisée (%s Mo).
+PdfFormUploadNotPdf = Le fichier n'est pas un PDF (en-tête %PDF- absent).
+PdfFormUploadReadError = Le PDF n'a pas pu être lu.
+PdfFormUploadNoAcroForm = Le PDF ne contient aucun champ AcroForm : il est refusé.
+PdfFormUploadDirError = Le répertoire de stockage des modèles n'a pas pu être créé.
+PdfFormUploadMoveError = Le fichier n'a pas pu être déplacé vers le répertoire de stockage.
+PdfFormUploadSuccess = Modèle « %s » téléversé.

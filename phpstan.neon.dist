@@ -25,6 +25,7 @@ parameters:
 		- class
 		- core
 		- index.php
+		- upload.php
 	scanDirectories:
 		- dolibarr/htdocs/core
 		- dolibarr/htdocs/societe/class

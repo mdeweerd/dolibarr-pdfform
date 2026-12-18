@@ -85,6 +85,24 @@ if ($tab === 'documentation') {
 	print '<li>'.$langs->trans('PdfFormDocStep3').'</li>';
 	print '</ol>';
 
+	// Link to the module home page (the template list). The idmenu of its
+	// menu entry is read from llx_menu using the module's own menu
+	// parameters (the descriptor $menu array), never hardcoded.
+	require_once __DIR__.'/../core/modules/modPdfForm.class.php';
+	$modpdfform = new modPdfForm($db);
+	$menus = $modpdfform->menu;
+	$homemenu = (is_array($menus) && isset($menus[0]) && is_array($menus[0])) ? $menus[0] : array();
+	$homainmenu = (isset($homemenu['mainmenu']) && is_string($homemenu['mainmenu'])) ? $homemenu['mainmenu'] : 'tools';
+	$homeleftmenu = (isset($homemenu['leftmenu']) && is_string($homemenu['leftmenu'])) ? $homemenu['leftmenu'] : 'pdfform';
+	$homepath = (isset($homemenu['url']) && is_string($homemenu['url'])) ? $homemenu['url'] : '/pdfform/index.php';
+	$homeurl = dol_buildpath($homepath, 1).'?mainmenu='.urlencode($homainmenu).'&leftmenu='.urlencode($homeleftmenu);
+	$sqlmenu = "SELECT rowid FROM ".MAIN_DB_PREFIX."menu WHERE module = '".$db->escape($modpdfform->rights_class)."' AND mainmenu = '".$db->escape($homainmenu)."' AND leftmenu = '".$db->escape($homeleftmenu)."' AND entity IN (0, ".(int) $conf->entity.") ORDER BY rowid DESC LIMIT 1";
+	$resqlmenu = $db->query($sqlmenu);
+	if ($resqlmenu && ($objmenu = $db->fetch_object($resqlmenu))) {
+		$homeurl .= '&idmenu='.(int) $objmenu->rowid;
+	}
+	print '<p><a href="'.$homeurl.'">'.$langs->trans('PdfFormDocHomeLink').'</a></p>';
+
 	print '<h3>'.$langs->trans('PdfFormDocRights').'</h3>';
 	print '<p>'.$langs->trans('PdfFormDocRightsText').'</p>';
 
