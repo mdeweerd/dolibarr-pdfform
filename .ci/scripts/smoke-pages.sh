@@ -137,7 +137,7 @@ code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-notpdf.htm
 	-F "token=${token}" -F "action=add" -F "ref=SMOKENOTP" -F "label=Not a pdf" \
 	-F "pdftemplate=@${tmp}/notpdf.txt;type=application/pdf" \
 	"http://127.0.0.1:${port}${upload}")
-if [ "${code}" != "200" ] || ! grep -q 'class="error' "${tmp}/upload-notpdf.html"; then
+if [ "${code}" != "200" ] || ! grep -q 'not a PDF' "${tmp}/upload-notpdf.html"; then
 	echo "ERROR: the non-PDF upload POST answered ${code} without an error message"
 	failed=1
 else
@@ -148,7 +148,7 @@ code=$(curl -sS -b "${cookiejar}" -c "${cookiejar}" -o "${tmp}/upload-big.html" 
 	-F "token=${token}" -F "action=add" -F "ref=SMOKEBIG" -F "label=Too big" \
 	-F "pdftemplate=@${tmp}/big.pdf;type=application/pdf" \
 	"http://127.0.0.1:${port}${upload}")
-if [ "${code}" != "200" ] || ! grep -q 'class="error' "${tmp}/upload-big.html"; then
+if [ "${code}" != "200" ] || ! grep -q 'maximum allowed size' "${tmp}/upload-big.html"; then
 	echo "ERROR: the oversized upload POST answered ${code} without an error message"
 	failed=1
 else
