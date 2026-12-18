@@ -149,6 +149,20 @@ dictionary changes.
   engine wrote, re-read from the produced file; the generators are
   byte-deterministic (two runs, identical output).
 
+### FR-9 In-configuration documentation
+
+The module configuration page (admin/setup.php) carries a
+documentation tab that tells the user how to use the module without
+guessing: how to upload a PDF template and its constraints (FR-1),
+how to add or update the tag mapping of a template (FR-2), how to
+generate a filled PDF for a thirdparty (FR-3), what the dual-engine
+toggle does (FR-4), the AI mapping proposal and the value extraction
+(FR-5, FR-6), the module rights, and where the files are stored.
+
+- Acceptance: the tab is reachable from the module setup page and
+  rendered in the user's language (fr_FR and en_US keys committed);
+  the page smoke covers the setup page and the documentation tab.
+
 ## Data model
 
 - llx_pdfform_template: rowid, entity, ref, label, filename, active,
@@ -214,6 +228,6 @@ dictionary changes.
 ## Acceptance criteria summary
 
 The phases of PLAN.md close their own test and security passes; the
-module is done when FR-1..FR-8 pass their acceptance criteria on the
+module is done when FR-1..FR-9 pass their acceptance criteria on the
 CI instance (Dolibarr 24.0.4, demo dataset) and the page smoke covers
 every page the module adds.

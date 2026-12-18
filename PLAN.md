@@ -34,6 +34,15 @@ test of Phase 1 (the phase 0 instance check proves activation itself);
 security pass: the phase 0 surface is two gated pages, nothing else
 exposed, no upload path yet.
 
+  Done (FR-9): admin/setup.php carries two tabs, Setup (the
+  PDFFORM_MAX_UPLOAD_SIZE and PDFFORM_DUAL_ENGINE constants) and
+  Documentation, which walks the user through the whole workflow:
+  upload a PDF template and its constraints, add/update the tag
+  mapping, generate a filled PDF for a thirdparty, the dual-engine
+  toggle, the AI proposal and value extraction, the rights, and the
+  storage locations. fr_FR and en_US keys committed; the page smoke
+  covers both tabs of the setup page.
+
 ## Phase 1 - Templates: upload, fieldmap, FPDM fill (FR-1, FR-2, FR-3, FR-7, FR-8)
 
 - Vendor FPDM (tmw/fpdm, MIT) with the checkbox/radio fixes of the

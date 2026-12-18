@@ -38,6 +38,10 @@ if (!$user->admin) {
 
 // Parameters
 $action = GETPOST('action', 'alpha');
+$tab = GETPOST('tab', 'alpha');
+if (empty($tab)) {
+	$tab = 'setup';
+}
 
 /*
  * Actions
@@ -62,6 +66,43 @@ llxHeader('', $langs->trans($page_name));
 $linkback = '<a href="'.DOL_URL_ROOT.'/admin/modules.php">'.$langs->trans('BackToModuleList').'</a>';
 print load_fiche_titre($langs->trans($page_name), $linkback, 'generic');
 
+// Tabs of the configuration page: the parameters and the documentation
+$head = [];
+$head[0] = [$_SERVER['PHP_SELF'], $langs->trans('PdfFormSetupTab'), 'setup'];
+$head[1] = [$_SERVER['PHP_SELF'].'?tab=documentation', $langs->trans('PdfFormDocumentationTab'), 'documentation'];
+print dol_get_fiche_head($head, $tab, '', -1, 'generic');
+
+if ($tab === 'documentation') {
+	// How to use the module: upload a PDF template, map its fields,
+	// generate a filled copy for a thirdparty (FR-9).
+	print '<div class="pdfform-doc">';
+
+	print '<h3>'.$langs->trans('PdfFormDocWhat').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocWhatText').'</p>';
+
+	print '<h3>'.$langs->trans('PdfFormDocRights').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocRightsText').'</p>';
+
+	print '<h3>'.$langs->trans('PdfFormDocUpload').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocUploadText').'</p>';
+
+	print '<h3>'.$langs->trans('PdfFormDocMapping').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocMappingText').'</p>';
+
+	print '<h3>'.$langs->trans('PdfFormDocGenerate').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocGenerateText').'</p>';
+
+	print '<h3>'.$langs->trans('PdfFormDocDualEngine').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocDualEngineText').'</p>';
+
+	print '<h3>'.$langs->trans('PdfFormDocAiExtraction').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocAiExtractionText').'</p>';
+
+	print '<h3>'.$langs->trans('PdfFormDocStorage').'</h3>';
+	print '<p>'.$langs->trans('PdfFormDocStorageText').'</p>';
+
+	print '</div>';
+} else {
 print '<form name="pdfform_setup" method="POST" action="'.$_SERVER['PHP_SELF'].'">';
 print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="action" value="set_PDFFORM_MAX_UPLOAD_SIZE">';
@@ -94,6 +135,7 @@ print '<td class="center">';
 print ajax_constantonoff('PDFFORM_DUAL_ENGINE');
 print '</td></tr>';
 print '</table>';
+}
 
 llxFooter();
 

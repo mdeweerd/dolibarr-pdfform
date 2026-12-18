@@ -14,3 +14,23 @@ PdfFormNoTemplateYet = Aucun modèle de formulaire PDF téléversé pour le mome
 PdfFormSetup = Configuration du module de remplissage de formulaires PDF
 PdfFormMaxUploadSize = Taille maximum d'un modèle PDF téléversé (Mo)
 PdfFormDualEngine = Remplir avec les deux moteurs (FPDM et le parseur intégré) et comparer leurs résultats
+PdfFormSetupTab = Configuration
+PdfFormDocumentationTab = Documentation
+
+# ONGLET DOCUMENTATION (FR-9)
+PdfFormDocWhat = Rôle du module
+PdfFormDocWhatText = PdfForm remplit un PDF AcroForm existant (PDF remplissable : Cerfa, DPA, attestations...) avec les données Dolibarr. La procédure tient en trois étapes : téléverser une fois un modèle PDF, associer ses champs de formulaire à des tags Dolibarr ou à des valeurs libres, puis générer une copie remplie pour un tiers. Le fichier rempli est proposé au téléchargement et joint aux documents du tiers.
+PdfFormDocRights = Droits
+PdfFormDocRightsText = Lecture (pdfform:read) : ouvrir les pages du module et générer des PDF remplis. Écriture (pdfform:write) : téléverser des modèles et ajouter ou modifier leur association de champs. Cette page de configuration est réservée aux administrateurs.
+PdfFormDocUpload = 1. Téléverser un modèle PDF
+PdfFormDocUploadText = Depuis la page d'accueil du module (menu Outils, Remplissage de formulaires PDF), téléversez un PDF AcroForm. Seuls les fichiers PDF sont acceptés (en-tête magique %PDF-) jusqu'à PDFFORM_MAX_UPLOAD_SIZE Mo, réglé dans l'onglet Configuration. Le fichier est stocké sous le répertoire documents de Dolibarr (documents/pdfform/templates), jamais dans htdocs, avec un nom nettoyé. Un nouveau téléversement avec la même référence remplace le fichier et conserve l'association des champs qui existent toujours. Un PDF sans champs AcroForm est refusé avec un message clair.
+PdfFormDocMapping = 2. Ajouter ou modifier l'association de tags d'un modèle
+PdfFormDocMappingText = Sur la page d'association du modèle, chaque champ listé (nom, type, page) est associé à un tag de substitution Dolibarr du dictionnaire de tags, ou à une valeur libre. Un champ dont le nom est exactement un tag connu (par exemple __THIRDPARTY_NAME__) est proposé avec ce tag présélectionné ; toute autre association est explicite. L'association est mémorisée par modèle et survit à un cycle arrêt/marche du module. Un champ non associé reste vide dans le PDF rempli, jamais rempli d'un placeholder.
+PdfFormDocGenerate = 3. Générer un PDF rempli pour un tiers
+PdfFormDocGenerateText = Choisissez un modèle et un tiers : les tags se résolvent depuis la société et le tiers, et les valeurs libres sont préremplies dans une page modifiable avant le remplissage. Le PDF rempli est proposé au téléchargement et joint à l'onglet Documents du tiers. Les modèles sont isolés par entité : un modèle de l'entité A n'est pas utilisable depuis l'entité B.
+PdfFormDocDualEngine = Remplissage à deux moteurs
+PdfFormDocDualEngineText = Quand PDFFORM_DUAL_ENGINE est actif (onglet Configuration), chaque remplissage passe par les deux moteurs (FPDM et le parseur intégré) et leurs résultats sont comparés. Un désaccord sur un champ associé est affiché sur la page de remplissage comme une notification unique copiable et écrit dans le syslog avec la référence du modèle, le nom du champ, les deux valeurs et les versions. Désactivez la constante pour un remplissage à moteur unique sans comparaison.
+PdfFormDocAiExtraction = Proposition de mapping par IA et extraction de valeurs
+PdfFormDocAiExtractionText = Sur la page d'association, le bouton de proposition IA envoie la liste des champs et le vocabulaire de tags au module IA de Dolibarr (qui doit être configuré) et préremplit l'association depuis sa réponse ; rien n'est enregistré avant votre validation, et l'association manuelle reste pleinement fonctionnelle quand le module IA est désactivé. Le téléversement d'un PDF déjà rempli lit ses valeurs AcroForm pour préremplir les valeurs libres.
+PdfFormDocStorage = Où sont stockés les fichiers
+PdfFormDocStorageText = Modèles : documents/pdfform/templates. Copies remplies : documents/pdfform/output. Rien n'est stocké dans htdocs et aucun fichier téléversé n'est exécuté.

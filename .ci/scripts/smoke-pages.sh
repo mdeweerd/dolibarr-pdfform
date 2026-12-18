@@ -55,6 +55,7 @@ pages=(
 	"/admin/modules.php"
 	"/custom/pdfform/index.php"
 	"/custom/pdfform/admin/setup.php"
+	"/custom/pdfform/admin/setup.php?tab=documentation"
 )
 for page in ${MODULE_SMOKE_PAGES:-}; do
 	pages+=("${page}")
@@ -85,6 +86,7 @@ for page in "${pages[@]}"; do
 		# carries the marker of its feature below.
 		expect=''
 		case "${page}" in
+			*tab=documentation*) expect='pdfform-doc' ;;
 			*/pdfform/index.php) expect='pdfform-templates' ;;
 			*/pdfform/admin/setup.php) expect='PDFFORM_MAX_UPLOAD_SIZE' ;;
 		esac

@@ -14,3 +14,23 @@ PdfFormNoTemplateYet = No PDF form template uploaded yet.
 PdfFormSetup = PDF form filling module setup
 PdfFormMaxUploadSize = Maximum size of an uploaded PDF template (MB)
 PdfFormDualEngine = Fill with both engines (FPDM and the built-in parser) and compare their results
+PdfFormSetupTab = Setup
+PdfFormDocumentationTab = Documentation
+
+# DOCUMENTATION TAB (FR-9)
+PdfFormDocWhat = What this module does
+PdfFormDocWhatText = PdfForm fills an existing AcroForm PDF (a fillable PDF: Cerfa, DPA, insurance forms, attestations) with Dolibarr data. The workflow is three steps: upload a PDF template once, map its form fields to Dolibarr tags or to free values, then generate a filled copy for any thirdparty. The filled file is offered for download and attached to the thirdparty documents.
+PdfFormDocRights = Rights
+PdfFormDocRightsText = Read (pdfform:read): open the module pages and generate filled PDFs. Write (pdfform:write): upload templates and add or update their field mapping. This setup page is reserved to administrators.
+PdfFormDocUpload = 1. Upload a PDF template
+PdfFormDocUploadText = From the module home page (Tools menu, PDF form filling), upload an AcroForm PDF. Only PDF files are accepted (magic header %PDF-) up to PDFFORM_MAX_UPLOAD_SIZE MB, set on the Setup tab. The file is stored under the Dolibarr documents directory (documents/pdfform/templates), never inside htdocs, with a sanitized name. Uploading again with the same ref replaces the file and keeps the mapping of the fields that still exist. A PDF without AcroForm fields is refused with a clear message.
+PdfFormDocMapping = 2. Add or update the tag mapping of a template
+PdfFormDocMappingText = On the mapping page of the template, each listed field (name, type, page) is mapped to a Dolibarr substitution tag of the tag dictionary, or to a free value. A field whose name is exactly a known tag (for example __THIRDPARTY_NAME__) is proposed with that tag preselected; every other mapping is explicit. The mapping is stored per template and survives an off/on cycle of the module. An unmapped field stays empty in the filled PDF, never filled with a placeholder.
+PdfFormDocGenerate = 3. Generate a filled PDF for a thirdparty
+PdfFormDocGenerateText = Pick a template and a thirdparty: the tags resolve from the company and thirdparty records, and the free values are prefilled into an editable page before the fill. The filled PDF is proposed for download and attached to the Documents tab of the thirdparty. Templates are isolated per entity: a template of entity A is not usable from entity B.
+PdfFormDocDualEngine = Dual-engine fill
+PdfFormDocDualEngineText = When PDFFORM_DUAL_ENGINE is on (Setup tab), every fill runs through both engines (FPDM and the built-in parser) and their results are compared. A disagreement on a mapped field is shown on the fill page as a single copyable notification and written to the syslog with the template ref, the field name, both values and the versions. Turn the constant off for a single-engine fill without comparison.
+PdfFormDocAiExtraction = AI mapping proposal and value extraction
+PdfFormDocAiExtractionText = On the mapping page, the AI proposal button sends the field list and the tag vocabulary to the Dolibarr AI module (which must be configured) and prefills the mapping from its answer; nothing is saved until you validate, and manual mapping stays fully functional when the AI module is off. Uploading an already filled PDF reads its AcroForm values to prefill the free values.
+PdfFormDocStorage = Where the files live
+PdfFormDocStorageText = Templates: documents/pdfform/templates. Filled copies: documents/pdfform/output. Nothing is stored inside htdocs and no uploaded file is executed.
