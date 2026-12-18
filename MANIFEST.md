@@ -50,9 +50,21 @@ deletion or move (enforced by the harness:
 | `class/pdfformtags.class.php` | generated dictionary of the Dolibarr substitution tags, by category (FR-8). |
 | `class/pdfformparser.class.php` | built-in AcroForm reader: classic xref chain, /Fields walk, string decoding (FR-1, FR-4). |
 | `class/pdfformfiller.class.php` | built-in AcroForm writer: incremental update with /NeedAppearances (FR-2, FR-4). |
+| `class/pdfformdual.class.php` | dual-engine comparison and notification formatting (FR-4). |
+| `includes/fpdm/LICENSE` | MIT license of the vendored FPDM library. |
+| `includes/fpdm/README.md` | upstream README of the vendored FPDM library. |
+| `includes/fpdm/composer.json` | upstream composer manifest of the vendored FPDM library. |
+| `includes/fpdm/fpdm.php` | FPDM entry point (vendored with the checkbox/radio fixes of the closed Dolibarr PR #41258). |
+| `includes/fpdm/src/fpdm.php` | FPDM core, with the PR #41258 fixes (@CHANGE DOL markers). |
+| `includes/fpdm/src/filters/FilterASCII85.php` | FPDM stream filter (vendored). |
+| `includes/fpdm/src/filters/FilterASCIIHex.php` | FPDM stream filter (vendored). |
+| `includes/fpdm/src/filters/FilterFlate.php` | FPDM stream filter (vendored). |
+| `includes/fpdm/src/filters/FilterLZW.php` | FPDM stream filter (vendored). |
+| `includes/fpdm/src/filters/FilterStandard.php` | FPDM stream filter (vendored). |
 | `test/phpunit/BootstrapIncludeTest.php` | structural tests of the bootstrap include pattern. |
 | `test/phpunit/PdfFormParserTest.php` | tests of the AcroForm reader against the reference template (FR-8) and its scope refusals. |
 | `test/phpunit/PdfFormFillTest.php` | fill-then-read-back tests of the AcroForm writer on the reference template (FR-8). |
+| `test/phpunit/PdfFormDualEngineTest.php` | tests of the dual-engine comparison and notification (FR-4). |
 | `tools/pdfform_check/harness.py` | structural harness: manifest coverage, project checks. |
 | `tools/pdfform_check/gen_tag_dictionary.py` | regenerates the tag dictionary from the Dolibarr sources (FR-8). |
 | `tools/pdfform_check/gen_test_pdf.py` | regenerates the all-tags reference PDF from the dictionary (FR-8). |

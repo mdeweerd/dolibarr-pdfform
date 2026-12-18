@@ -84,3 +84,4 @@ PdfFormAiActivateModule = activate the AI module
 PdfFormAiConfigure = configure the AI module
 PdfFormAiProposalNote = AI proposal shown as preselection: nothing is saved until you validate.
 PdfFormAiError = The AI proposal failed: %s
+PdfFormDualDisagreement = Disagreement between the two fill engines

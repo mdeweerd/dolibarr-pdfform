@@ -33,6 +33,16 @@ parameters:
 		- dolibarr/htdocs/societe/class
 		- dolibarr/htdocs/user/class
 		- dolibarr/htdocs/ai/class
+	# The vendored FPDM library (includes/fpdm) is scanned for symbols
+	# only, never analysed (same policy as the vendored libs of the core).
+	scanFiles:
+		- includes/fpdm/fpdm.php
+		- includes/fpdm/src/fpdm.php
+		- includes/fpdm/src/filters/FilterASCII85.php
+		- includes/fpdm/src/filters/FilterASCIIHex.php
+		- includes/fpdm/src/filters/FilterFlate.php
+		- includes/fpdm/src/filters/FilterLZW.php
+		- includes/fpdm/src/filters/FilterStandard.php
 	excludePaths:
 		analyse:
 			- dolibarr

@@ -94,8 +94,17 @@ exposed, no upload path yet.
   value; its AI proposal button (FR-5) sends the field list and the
   tag vocabulary to the Dolibarr AI module, and when the module is not
   enabled it suggests an admin to activate it (admin/modules.php) and
-  configure it (/ai/admin/setup.php). Left in this phase:
-  FPDM vendoring, dual-engine comparison.
+  configure it (/ai/admin/setup.php).
+
+  Done (FPDM vendored, FR-4): includes/fpdm carries FPDM (MIT, LICENSE
+  names the origin) with the checkbox/radio fixes of the closed
+  Dolibarr PR #41258 (@CHANGE DOL markers). generate.php fills with
+  both engines when PDFFORM_DUAL_ENGINE is on, re-reads both outputs
+  with the built-in parser and compares the mapped fields through
+  PdfFormDualEngine (class/pdfformdual.class.php, pure, unit-tested);
+  a disagreement is shown as one copyable notification block and
+  journaled to syslog with template ref, field, both values and the
+  PHP/FPDM versions (NFR-5). Off: single-engine fill, no comparison.
 - Tests: upload validation (NFR-1 failing cases: non-PDF, oversized),
   entity isolation (NFR-2), activation replay disable/enable (FR-7).
 

@@ -26,6 +26,7 @@
 require_once __DIR__.'/core/bootstrap.php';
 require_once __DIR__.'/class/pdfformparser.class.php';
 require_once __DIR__.'/class/pdfformfiller.class.php';
+require_once __DIR__.'/class/pdfformdual.class.php';
 // files.lib.php is NOT loaded by the Dolibarr entry script: the pages
 // that use the file helpers must require it themselves.
 require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
@@ -47,6 +48,9 @@ $socid = GETPOSTINT('socid');
 $tplid = GETPOSTINT('template');
 
 $generatedfile = null;
+$disagreements = array();
+$tplref = '';
+$dualengine = (int) getDolGlobalString('PDFFORM_DUAL_ENGINE', '1') === 1;
 
 /*
  * Actions
@@ -59,6 +63,9 @@ if ($action === 'generate') {
 		$sql = "SELECT rowid, ref, label, filename FROM ".MAIN_DB_PREFIX."pdfform_template WHERE rowid = ".$tplid." AND entity IN (".getEntity('pdfform_template').")";
 		$resql = $db->query($sql);
 		$objtpl = $resql ? $db->fetch_object($resql) : null;
+		if ($objtpl) {
+			$tplref = (string) $objtpl->ref;
+		}
 
 		$thirdparty = new Societe($db);
 		if (empty($objtpl) || $thirdparty->fetch($socid) <= 0) {
@@ -117,6 +124,54 @@ if ($action === 'generate') {
 						$filled = $filler->fill($pdfbytes, $values);
 					} catch (RuntimeException $e) {
 						dol_syslog('pdfform generate: filler refused: '.$e->getMessage(), LOG_WARNING);
+					}
+
+					// FR-4: with PDFFORM_DUAL_ENGINE on, the same values also go
+					// through FPDM and the two outputs are compared field by field
+					$fpdmValues = null;
+					if ($dualengine && $filled !== null) {
+						try {
+							require_once __DIR__.'/includes/fpdm/fpdm.php';
+							$fpdm = new FPDM($srcfile);
+							$fpdm->halt_mode = false;
+							$fpdm->Merge();
+							foreach ($values as $fname => $fvalue) {
+								$fpdm->set_field_value('text', (string) $fname, (string) $fvalue);
+							}
+							$fpdmout = $fpdm->Output('S');
+							$pfpdm = new PdfFormParser(is_string($fpdmout) ? $fpdmout : '');
+							$pfpdm->parse();
+							$fpdmValues = $pfpdm->getFieldValues();
+						} catch (Throwable $e) {
+							dol_syslog('pdfform generate: FPDM engine failed: '.$e->getMessage(), LOG_WARNING);
+							$fpdmValues = null;
+						}
+					}
+					if ($dualengine && $filled !== null) {
+						try {
+							$pback = new PdfFormParser($filled);
+							$pback->parse();
+							$builtinValues = $pback->getFieldValues();
+							$mappedfields = array();
+							foreach ($fields as $field) {
+								if (is_array($field) && isset($field['name'], $map[(string) $field['name']])) {
+									$mappedfields[] = (string) $field['name'];
+								}
+							}
+							$disagreements = is_array($fpdmValues)
+								? PdfFormDualEngine::compare($builtinValues, $fpdmValues, $mappedfields)
+								: array(array('field' => '*', 'builtin' => 'fill ok', 'fpdm' => 'FPDM output unreadable'));
+							if (count($disagreements) > 0) {
+								// NFR-5: full context to syslog, with the versions
+								dol_syslog(
+									'pdfform dual-engine disagreement, template '.$tplref.', PHP '.PHP_VERSION.', FPDM vendored (PR #41258): '
+									.PdfFormDualEngine::formatNotification($tplref, $disagreements),
+									LOG_WARNING
+								);
+							}
+						} catch (RuntimeException $e) {
+							dol_syslog('pdfform generate: built-in output unreadable: '.$e->getMessage(), LOG_WARNING);
+						}
 					}
 					if ($filled === null) {
 						setEventMessages($langs->trans('PdfFormGenerateFillError'), null, 'errors');
@@ -234,6 +289,14 @@ print '</form>';
 // The generated filled PDF: download link
 if ($generatedfile !== null) {
 	print '<p><a class="button" href="'.DOL_URL_ROOT.'/document.php?modulepart=pdfform&file='.urlencode($generatedfile).'">'.$langs->trans('PdfFormDownload').'</a></p>';
+}
+
+// FR-4: a disagreement between the two engines is shown as a single
+// copyable text block (and was written to syslog above)
+if (count($disagreements) > 0) {
+	print '<br>';
+	print load_fiche_titre($langs->trans('PdfFormDualDisagreement'), '', 'generic');
+	print '<pre class="pdfform-dual-notification">'.dol_escape_htmltag(PdfFormDualEngine::formatNotification($tplref, $disagreements)).'</pre>';
 }
 
 llxFooter();

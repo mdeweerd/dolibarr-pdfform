@@ -84,3 +84,4 @@ PdfFormAiActivateModule = activer le module IA
 PdfFormAiConfigure = configurer le module IA
 PdfFormAiProposalNote = Proposition IA affichée en présélection : rien n'est enregistré avant validation.
 PdfFormAiError = La proposition IA a échoué : %s
+PdfFormDualDisagreement = Désaccord entre les deux moteurs de remplissage

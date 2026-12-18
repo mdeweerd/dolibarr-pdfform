@@ -73,6 +73,9 @@ return [
 		'dolibarr/htdocs/societe/class',
 		'dolibarr/htdocs/user/class',
 		'dolibarr/htdocs/ai/class',
+		// Vendored FPDM library: parsed for symbols, never analysed (same
+		// policy as the vendored libs of the core).
+		'includes/fpdm',
 		// Analysed.
 		'admin',
 		'class',
@@ -83,6 +86,7 @@ return [
 		'dolibarr',
 		'.ci',
 		'test',
+		'includes',
 	],
 
 	// Single process: deterministic and within the memory budget of the
