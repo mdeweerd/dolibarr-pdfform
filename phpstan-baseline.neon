@@ -1,13 +1,2 @@
 parameters:
-	ignoreErrors:
-		-
-			message: '#^Access to an undefined property modPdfForm\:\:\$special\.$#'
-			identifier: property.notFound
-			count: 1
-			path: core/modules/modPdfForm.class.php
-
-		-
-			message: '#^Property DolibarrModules\:\:\$const \(array\<array\{0\: string, 1\: string, 2\: int\|string, 3\?\: string, 4\?\: int\<0, 1\>, 5\?\: string, 6\?\: int\<0, 1\>\}\>\) does not accept array\{array\{''PDFFORM_MAX_UPLOAD…'', ''chaine'', ''5'', ''Maximum size \(MB\)…'', 0, ''current'', 0\}, array\{''PDFFORM_DUAL_ENGINE'', ''bool'', true, ''Fill with both…'', 1, ''current'', 0\}\}\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: core/modules/modPdfForm.class.php
+	ignoreErrors: []

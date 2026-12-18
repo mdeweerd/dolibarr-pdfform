@@ -30,6 +30,15 @@ include_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
 class modPdfForm extends DolibarrModules
 {
 	/**
+	 * Where to store the module in the setup page (0=common, 1=interface, 2=others, 3=very specific).
+	 * DolibarrModules reads $this->special but does not declare it; declared
+	 * here so the property exists (and static analysis sees it).
+	 *
+	 * @var int
+	 */
+	public $special = 2;
+
+	/**
 	 *   Constructor. Define names, constants, directories, permissions.
 	 *
 	 *   @param     DoliDB     $db      Database handler
@@ -58,8 +67,6 @@ class modPdfForm extends DolibarrModules
 
 		// Key used in llx_const table to save module status enabled/disabled
 		$this->const_name = 'MAIN_MODULE_'.strtoupper($this->name);
-		// Where to store the module in setup page (0=common, 1=interface, 2=others, 3=very specific)
-		$this->special = 2;
 		// Picto: core picto, no image shipped with the module
 		$this->picto = 'generic';
 
@@ -85,7 +92,7 @@ class modPdfForm extends DolibarrModules
 		// Constants defined when the module is enabled.
 		$this->const = [
 			0 => ['PDFFORM_MAX_UPLOAD_SIZE', 'chaine', '5', 'Maximum size (MB) of an uploaded PDF template', 0, 'current', 0],
-			1 => ['PDFFORM_DUAL_ENGINE', 'bool', true, 'Fill with both engines and compare their results', 1, 'current', 0],
+			1 => ['PDFFORM_DUAL_ENGINE', 'bool', 1, 'Fill with both engines and compare their results', 1, 'current', 0],
 		];
 
 		// Dictionaries
