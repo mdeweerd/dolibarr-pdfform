@@ -54,6 +54,7 @@ deletion or move (enforced by the harness:
 | `class/pdfformfiller.class.php` | built-in AcroForm writer: incremental update with /NeedAppearances (FR-2, FR-4). |
 | `class/pdfformdual.class.php` | dual-engine comparison and notification formatting (FR-4). |
 | `class/pdfformcondition.class.php` | BTN condition evaluation (==, !=, >=, true, ...) on the resolved source value. |
+| `class/pdfformai.class.php` | robust parsing of the AI answer (fences, new/old shape, vocabulary filter, doubts) (FR-5). |
 | `includes/fpdm/LICENSE` | MIT license of the vendored FPDM library. |
 | `includes/fpdm/README.md` | upstream README of the vendored FPDM library. |
 | `includes/fpdm/composer.json` | upstream composer manifest of the vendored FPDM library. |
@@ -70,6 +71,7 @@ deletion or move (enforced by the harness:
 | `test/phpunit/PdfFormDualEngineTest.php` | tests of the dual-engine comparison and notification (FR-4). |
 | `test/phpunit/PdfFormConditionTest.php` | tests of the BTN condition evaluation. |
 | `test/phpunit/PdfFormButtonFillTest.php` | checkbox (/Btn) fill on a synthetic PDF: /V and /AS on-state, read back. |
+| `test/phpunit/PdfFormAiAnswerTest.php` | tests of the AI answer parsing, including a real model reply. |
 | `tools/pdfform_check/harness.py` | structural harness: manifest coverage, project checks. |
 | `tools/pdfform_check/gen_tag_dictionary.py` | regenerates the tag dictionary from the Dolibarr sources (FR-8). |
 | `tools/pdfform_check/gen_test_pdf.py` | regenerates the all-tags reference PDF from the dictionary (FR-8). |

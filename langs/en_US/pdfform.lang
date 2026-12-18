@@ -34,7 +34,7 @@ PdfFormDocGenerateText = Pick a template and a thirdparty: the tags resolve from
 PdfFormDocDualEngine = Dual-engine fill
 PdfFormDocDualEngineText = When PDFFORM_DUAL_ENGINE is on (Setup tab), every fill runs through both engines (FPDM and the built-in parser) and their results are compared. A disagreement on a mapped field is shown on the fill page as a single copyable notification and written to the syslog with the template ref, the field name, both values and the versions. Turn the constant off for a single-engine fill without comparison.
 PdfFormDocAiExtraction = AI mapping proposal and value extraction
-PdfFormDocAiExtractionText = On the mapping page, the AI proposal button sends the field list and the tag vocabulary to the Dolibarr AI module (which must be configured) and prefills the mapping from its answer; nothing is saved until you validate, and manual mapping stays fully functional when the AI module is off. Uploading an already filled PDF reads its AcroForm values to prefill the free values.
+PdfFormDocAiExtractionText = On the mapping page, the AI proposal button sends the field list and the tag vocabulary to the Dolibarr AI module (which must be configured) and prefills the mapping from its answer; nothing is saved until you validate, and manual mapping stays fully functional when the AI module is off. Uploading an already filled PDF reads its AcroForm values to prefill the free values. If the AI call exceeds the delay, raise the MAIN_USE_RESPONSE_TIMEOUT constant (e.g. 120).
 PdfFormDocStorage = Where the files live
 PdfFormDocStorageText = Templates: documents/pdfform/templates. Filled copies: documents/pdfform/output. Nothing is stored inside htdocs and no uploaded file is executed.
 PdfFormDocHomeLink = Module home page (the template list of the entity)
@@ -91,3 +91,4 @@ PdfFormExtracted = Values extracted from the filled PDF (form prefill only, noth
 PdfFormConditionHelp = Check condition (e.g. ==5, !=5, >=2, true)
 PdfFormBtnCondition = Checkbox checked when the condition
 PdfFormAiDoubts = Uncertainties reported by the AI:
+PdfFormAiTimeoutHint = Call too long: raise the MAIN_USE_RESPONSE_TIMEOUT constant (e.g. 120) in the Dolibarr setup.

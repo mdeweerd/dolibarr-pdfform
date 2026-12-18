@@ -34,7 +34,7 @@ PdfFormDocGenerateText = Choisissez un modèle et un tiers : les tags se résolv
 PdfFormDocDualEngine = Remplissage à deux moteurs
 PdfFormDocDualEngineText = Quand PDFFORM_DUAL_ENGINE est actif (onglet Configuration), chaque remplissage passe par les deux moteurs (FPDM et le parseur intégré) et leurs résultats sont comparés. Un désaccord sur un champ associé est affiché sur la page de remplissage comme une notification unique copiable et écrit dans le syslog avec la référence du modèle, le nom du champ, les deux valeurs et les versions. Désactivez la constante pour un remplissage à moteur unique sans comparaison.
 PdfFormDocAiExtraction = Proposition de mapping par IA et extraction de valeurs
-PdfFormDocAiExtractionText = Sur la page d'association, le bouton de proposition IA envoie la liste des champs et le vocabulaire de tags au module IA de Dolibarr (qui doit être configuré) et préremplit l'association depuis sa réponse ; rien n'est enregistré avant votre validation, et l'association manuelle reste pleinement fonctionnelle quand le module IA est désactivé. Le téléversement d'un PDF déjà rempli lit ses valeurs AcroForm pour préremplir les valeurs libres.
+PdfFormDocAiExtractionText = Sur la page d'association, le bouton de proposition IA envoie la liste des champs et le vocabulaire de tags au module IA de Dolibarr (qui doit être configuré) et préremplit l'association depuis sa réponse ; rien n'est enregistré avant votre validation, et l'association manuelle reste pleinement fonctionnelle quand le module IA est désactivé. Le téléversement d'un PDF déjà rempli lit ses valeurs AcroForm pour préremplir les valeurs libres. Si l'appel IA dépasse le délai, augmentez la constante MAIN_USE_RESPONSE_TIMEOUT (ex. 120).
 PdfFormDocStorage = Où sont stockés les fichiers
 PdfFormDocStorageText = Modèles : documents/pdfform/templates. Copies remplies : documents/pdfform/output. Rien n'est stocké dans htdocs et aucun fichier téléversé n'est exécuté.
 PdfFormDocHomeLink = Page d'accueil du module (liste des modèles de l'entité)
@@ -91,3 +91,4 @@ PdfFormExtracted = Valeurs extraites du PDF rempli (préremplissage du formulair
 PdfFormConditionHelp = Condition de cochage (ex : ==5, !=5, >=2, vrai)
 PdfFormBtnCondition = Case cochée si la condition
 PdfFormAiDoubts = Points d'incertitude remontés par l'IA :
+PdfFormAiTimeoutHint = Appel trop long : augmentez la constante MAIN_USE_RESPONSE_TIMEOUT (ex. 120) dans la configuration Dolibarr.

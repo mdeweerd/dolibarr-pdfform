@@ -26,6 +26,7 @@
 require_once __DIR__.'/core/bootstrap.php';
 require_once __DIR__.'/class/pdfformparser.class.php';
 require_once __DIR__.'/class/pdfformtags.class.php';
+require_once __DIR__.'/class/pdfformai.class.php';
 // files.lib.php is NOT loaded by the Dolibarr entry script: the pages
 // that use the file helpers must require it themselves.
 require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
@@ -159,39 +160,21 @@ if ($action === 'ai_propose' && $user->hasRight('pdfform', 'write') && $tplobj &
 		$response = $ai->generateContent($prompt);
 		if (is_array($response) && !empty($response['error'])) {
 			// The full request is journaled so a failure can be analyzed
-			dol_syslog('pdfform ai_propose failed: '.(string) $response['message'].' | prompt was: '.$prompt, LOG_WARNING);
-			setEventMessages($langs->trans('PdfFormAiError', (string) $response['message']), null, 'errors');
-		} elseif (is_string($response)) {
-			// The AI answers markdown-fenced JSON: strip the fences, take the first {...} block
-			$clean = trim($response);
-			$clean = (string) preg_replace('/^```[a-z]*\s*/i', '', $clean);
-			$clean = (string) preg_replace('/\s*```$/', '', $clean);
-			$json = $clean;
-			if (preg_match('/\{.*\}/s', $clean, $m)) {
-				$json = $m[0];
+			$errmsg = (string) $response['message'];
+			dol_syslog('pdfform ai_propose failed: '.$errmsg.' | prompt was: '.$prompt, LOG_WARNING);
+			if (preg_match('/timed?\s*out|curl error 28/i', $errmsg)) {
+				$errmsg .= ' '.$langs->trans('PdfFormAiTimeoutHint');
 			}
-			$decoded = json_decode($json, true);
-			if (is_array($decoded)) {
-				// New shape: {"mapping": {...}, "doubts": {...}}; old shape: the mapping object itself
-				$mapping = (isset($decoded['mapping']) && is_array($decoded['mapping'])) ? $decoded['mapping'] : $decoded;
-				$proposal = array();
-				foreach ($mapping as $fname => $tag) {
-					if (is_string($fname) && is_string($tag) && in_array($tag, $vocabulary, true)) {
-						$proposal[$fname] = $tag;
-					}
-				}
-				if (isset($decoded['doubts']) && is_array($decoded['doubts']) && count($decoded['doubts']) > 0) {
-					$doubts = array();
-					foreach ($decoded['doubts'] as $fname => $why) {
-						if (is_string($fname) && is_string($why)) {
-							$doubts[$fname] = $why;
-						}
-					}
-				}
-				setEventMessages($langs->trans('PdfFormAiProposalNote'), null, 'mesgs');
+			setEventMessages($langs->trans('PdfFormAiError', $errmsg), null, 'errors');
+		} elseif (is_string($response)) {
+			$parsed = PdfFormAiAnswer::parse($response, $vocabulary);
+			if ($parsed['error'] !== '') {
+				dol_syslog('pdfform ai_propose '.$parsed['error'].', full reply: '.$response, LOG_WARNING);
+				setEventMessages($langs->trans('PdfFormAiError', $parsed['error']), null, 'errors');
 			} else {
-				dol_syslog('pdfform ai_propose unparsable answer, full reply: '.$response, LOG_WARNING);
-				setEventMessages($langs->trans('PdfFormAiError', 'unparsable answer'), null, 'errors');
+				$proposal = $parsed['proposal'];
+				$doubts = $parsed['doubts'];
+				setEventMessages($langs->trans('PdfFormAiProposalNote'), null, 'mesgs');
 			}
 		} else {
 			setEventMessages($langs->trans('PdfFormAiError', 'empty answer'), null, 'errors');
