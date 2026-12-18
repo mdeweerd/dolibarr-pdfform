@@ -53,12 +53,10 @@ if (!$resql) {
 $title = $langs->trans('PdfFormHome');
 llxHeader('', $title, '');
 
-print load_fiche_titre($title, '', 'generic');
-
-// Add a template (FR-1): the '+' of the list, shown with the write right only
-if ($user->hasRight('pdfform', 'write')) {
-	print dolGetButtonTitle($langs->trans('PdfFormAddTemplate'), $langs->trans('PdfFormAddTemplateHelp'), 'fa fa-plus', dol_buildpath('/pdfform/upload.php', 1).'?mainmenu=tools&leftmenu=pdfform');
-}
+// The add button of the list, rendered the way the core list pages do
+// (societe/list.php): a '+' in the title bar, write right only (FR-1)
+$newcardbutton = dolGetButtonTitle($langs->trans('PdfFormAddTemplate'), $langs->trans('PdfFormAddTemplateHelp'), 'fa fa-plus-circle', dol_buildpath('/pdfform/upload.php', 1).'?mainmenu=tools&leftmenu=pdfform', '', $user->hasRight('pdfform', 'write'));
+print_barre_liste($title, 0, $_SERVER['PHP_SELF'], '', '', '', '', -1, '', 'generic', 0, $newcardbutton);
 
 print '<table class="pdfform-templates noborder centpercent">';
 print '<tr class="liste_titre">';
