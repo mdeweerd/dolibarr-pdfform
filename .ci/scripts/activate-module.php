@@ -105,7 +105,10 @@ foreach ($sqlfiles as $sqlfile) {
 		exit(1);
 	}
 	$sqlcontent = (string) file_get_contents($sqlfile);
-	$nbtabs = (int) preg_match_all('/CREATE TABLE (?:IF NOT EXISTS )?([A-Za-z0-9_]+)/i', $sqlcontent, $matches);
+	// Anchored at the line start: the GPL header mentions "CREATE TABLE
+	// IF NOT EXISTS" inside a comment, and a loose pattern reads the IF
+	// of that comment as a table name.
+	$nbtabs = (int) preg_match_all('/^CREATE TABLE (?:IF NOT EXISTS[ \t]+)?([A-Za-z0-9_]+)/mi', $sqlcontent, $matches);
 	for ($i = 0; $i < $nbtabs; $i++) {
 		$expectedtables[$matches[1][$i]] = basename($sqlfile);
 	}
