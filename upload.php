@@ -26,6 +26,10 @@
  */
 require_once __DIR__.'/core/bootstrap.php';
 require_once __DIR__.'/class/pdfformparser.class.php';
+// files.lib.php is NOT loaded by main.inc.php: the pages that use the
+// file helpers (dol_is_dir, dol_mkdir, dol_move_uploaded_file,
+// dol_delete_file) must require it themselves.
+require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
 
 global $conf, $db, $langs, $user;
 

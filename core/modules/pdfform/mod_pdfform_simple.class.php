@@ -97,6 +97,9 @@ class mod_pdfform_simple extends CommonNumRefGenerator
 	{
 		global $db;
 
+		// functions2.lib.php is not loaded by default either
+		require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
+
 		$mask = getDolGlobalString('PDFFORM_TEMPLATE_MASK');
 		if (!$mask) {
 			$this->error = 'NotConfigured';
